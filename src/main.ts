@@ -5,29 +5,45 @@ history.scrollRestoration = 'manual'
 window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
 
 const app = document.querySelector<HTMLDivElement>('#app')!
-const { couple, event, rsvp, story, media } = invitation
-const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue}, ${event.address}, ${event.city}`)}`
+const { couple, event, rsvp, story, timeline, entourage, attire, giftNote, faqs, media } = invitation
+const mapQuery = encodeURIComponent(`${event.venue}, ${event.address}, ${event.city}`)
+const mapUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`
+const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(event.coordinates)}`
+const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(event.coordinates)}&z=16&output=embed`
 
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[character] ?? character)
 
+const initials = `${escapeHtml(couple.firstName.charAt(0))}<span>&</span>${escapeHtml(couple.secondName.charAt(0))}`
+document.title = `${couple.firstName} & ${couple.secondName} | Wedding Invitation`
+
 const galleryMarkup = media.prenupImages.map((image, index) => `<figure class="gallery-card gallery-card-${index + 1}"><img src="${image.src}" alt="${escapeHtml(image.alt)}" loading="lazy"><figcaption><span>0${index + 1}</span>${escapeHtml(image.caption)}</figcaption></figure>`).join('')
+const storySlides = media.storyImages.map((image, index) => `<img src="${image.src}" alt="${escapeHtml(image.alt)}" loading="${index ? 'lazy' : 'eager'}" aria-roledescription="slide" aria-label="${index + 1} of ${media.storyImages.length}">`).join('')
+const storyDots = media.storyImages.map((_, index) => `<button class="story-dot" type="button" data-slide="${index}" aria-label="Show photo ${index + 1}"${index ? '' : ' aria-current="true"'}></button>`).join('')
+const petals = '<div class="section-petals" aria-hidden="true"><span></span><span></span><span></span><span></span></div>'
+const timelineMarkup = timeline.map((item) => `<li><time>${escapeHtml(item.time)}</time><span class="timeline-dot" aria-hidden="true"></span><h4>${escapeHtml(item.title)}</h4><p>${escapeHtml(item.note)}</p></li>`).join('')
+const entourageMarkup = entourage.map((row) => `<div class="entourage-row">${row.map((group) => `<div class="entourage-group${group.names.length > 6 ? ' is-long' : ''}"><h4>${escapeHtml(group.title)}</h4>${group.note ? `<p>${escapeHtml(group.note)}</p>` : ''}<ul>${group.names.map((name) => `<li>${escapeHtml(name)}</li>`).join('')}</ul></div>`).join('')}</div>`).join('')
+const paletteMarkup = attire.palette.map((swatch) => `<li><span style="--swatch: ${escapeHtml(swatch.color)}"></span>${escapeHtml(swatch.name)}</li>`).join('')
+const attireCards = attire.guests.map((guest) => `<div class="attire-card"><h4>${escapeHtml(guest.title)}</h4><p>${escapeHtml(guest.text)}</p></div>`).join('')
+const faqMarkup = faqs.map((faq) => `<details class="faq"><summary>${escapeHtml(faq.question)}<span class="faq-icon" aria-hidden="true"></span></summary><p>${escapeHtml(faq.answer)}</p></details>`).join('')
 
 app.innerHTML = `
   <main class="site-shell">
     <section class="welcome" id="welcome" aria-labelledby="welcome-title">
-      <div class="welcome-grain"></div>
+      <div class="paper-grain"></div>
       <div class="section-petals welcome-petals" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
       <img class="welcome-floral welcome-floral-left" src="/assets/floral-corner.svg" alt="">
       <img class="welcome-floral welcome-floral-right" src="/assets/floral-corner.svg" alt="">
+      <span class="line-bloom line-tl tone-clay" aria-hidden="true"></span>
+      <span class="line-bloom line-br tone-clay" aria-hidden="true"></span>
       <p class="micro-label">An invitation to celebrate</p>
       <div class="envelope-stage">
         <div class="envelope-shadow"></div>
         <button class="envelope" id="open-invitation" type="button" aria-describedby="open-hint">
           <span class="envelope-botanical envelope-botanical-left" aria-hidden="true"></span><span class="envelope-botanical envelope-botanical-right" aria-hidden="true"></span>
-          <span class="envelope-flap"></span>
+          <span class="envelope-flap-wrap"><span class="envelope-flap"><svg class="envelope-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="5,0 50,90 95,0"/></svg></span></span>
           <span class="envelope-paper"><span class="paper-label">You are warmly invited</span><strong>${escapeHtml(couple.firstName)} <i>&</i> ${escapeHtml(couple.secondName)}</strong><span class="paper-date">${escapeHtml(event.dateLabel)}</span></span>
-          <span class="envelope-front"></span><span class="wax-seal" aria-hidden="true">A<span>&</span>E</span><span class="sr-only">Open the wedding invitation</span>
+          <span class="envelope-front"><svg class="envelope-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,100 50,48 100,100"/></svg></span><span class="wax-seal" aria-hidden="true">${initials}</span><span class="sr-only">Open the wedding invitation</span>
         </button>
       </div>
       <h1 id="welcome-title">A beautiful day<br><em>is waiting.</em></h1><p class="open-hint" id="open-hint">Tap the envelope to open</p>
@@ -35,27 +51,55 @@ app.innerHTML = `
 
     <div class="invitation" id="invitation" aria-hidden="true">
       <header class="hero" id="top" tabindex="-1">
-        <div class="hero-media"><video class="hero-video" autoplay muted loop playsinline poster="${media.image}" aria-label="A moving scene from the couple's story"><source src="${media.video}" type="video/mp4"></video><div class="hero-wash"></div></div>
-        <div class="hero-frame" aria-hidden="true"></div>
-        <div class="hero-petals" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-        <img class="hero-floral hero-floral-left" src="/assets/floral-corner.svg" alt="">
-        <img class="hero-floral hero-floral-right" src="/assets/floral-sprig.svg" alt="">
-        <img class="hero-floral hero-floral-bloom" src="/assets/floral-corner.svg" alt="">
-        <nav class="topbar" aria-label="Invitation navigation"><a class="monogram" href="#top" aria-label="Back to top">${escapeHtml(couple.firstName.charAt(0))}<span>&</span>${escapeHtml(couple.secondName.charAt(0))}</a><a class="nav-link" href="#rsvp">RSVP <span aria-hidden="true">↗</span></a></nav>
-        <div class="hero-copy"><div class="hero-kicker"><span></span> The beginning of forever <span></span></div><p class="eyebrow">${escapeHtml(couple.shortLine)}</p><h2>${escapeHtml(couple.firstName)} <span>&</span><br>${escapeHtml(couple.secondName)}</h2><div class="hero-date"><span>${escapeHtml(event.dateLabel)}</span><i></i><span>${escapeHtml(event.city)}</span></div></div>
-        <figure class="hero-portrait"><img src="${media.prenupImages[0].src}" alt="${escapeHtml(media.prenupImages[0].alt)}"><figcaption><span>01</span> A glimpse of us</figcaption></figure>
-        <a class="scroll-cue" href="#details"><span class="scroll-line"></span>Scroll to explore</a>
+        <div class="paper-grain"></div>
+        <div class="hero-petals" aria-hidden="true"><span></span><span></span><span></span></div>
+        <span class="line-bloom hero-line hero-line-left tone-clay" aria-hidden="true"></span>
+        <span class="line-bloom hero-line hero-line-right tone-clay" aria-hidden="true"></span>
+        <nav class="topbar" aria-label="Invitation navigation"><a class="monogram" href="#top" aria-label="Back to top">${initials}</a><a class="nav-link" href="#rsvp">RSVP <span aria-hidden="true">↗</span></a></nav>
+        <div class="hero-stage">
+          <img class="hero-floral hero-floral-left" src="/assets/floral-corner.svg" alt="">
+          <img class="hero-floral hero-floral-right" src="/assets/floral-corner.svg" alt="">
+          <img class="bloom arch-bloom-top" src="/assets/floral-cluster.svg" alt="">
+          ${media.heroPhotos.map((photo, index) => `<figure class="hero-photo hero-photo-${index + 1}"><img src="${photo.src}" alt="${escapeHtml(photo.alt)}"></figure>`).join('')}
+          <div class="hero-arch">
+            <p class="arch-side">Together with our families</p>
+            <span class="arch-monogram" aria-hidden="true">${initials}</span>
+            <h2><span>${escapeHtml(couple.firstName)}</span><small>and</small><span>${escapeHtml(couple.secondName)}</span></h2>
+            <p class="arch-request">${escapeHtml(couple.shortLine)}</p>
+            <p class="arch-date">${escapeHtml(event.dateLabel)}</p>
+          </div>
+          <div class="hero-pocket-wrap" aria-hidden="true"><div class="hero-pocket"><svg class="envelope-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,100 50,50 100,100"/><polyline points="3,4 50,47 97,4"/></svg></div></div>
+          <span class="wax-seal hero-seal" aria-hidden="true">${initials}</span>
+          <img class="bloom arch-bloom-pocket" src="/assets/floral-posy.svg" alt="">
+          <img class="bloom arch-bloom-bottom" src="/assets/floral-cluster.svg" alt="">
+        </div>
       </header>
 
-      <section class="details section-grid" id="details"><div class="section-petals" aria-hidden="true"><span></span><span></span><span></span><span></span></div><img class="details-floral" src="/assets/floral-sprig.svg" alt=""><div class="section-intro"><p class="eyebrow">Save the date</p><h3>Come as you are.<br><em>Stay for the magic.</em></h3></div><div class="detail-list"><div class="detail-row"><span class="detail-number">01</span><div><p class="detail-label">When</p><p class="detail-value">${escapeHtml(event.dateLabel)}<br><span>${escapeHtml(event.timeLabel)}</span></p></div></div><div class="detail-row"><span class="detail-number">02</span><div><p class="detail-label">Where</p><p class="detail-value">${escapeHtml(event.venue)}<br><span>${escapeHtml(event.address)}, ${escapeHtml(event.city)}</span></p></div></div><div class="detail-row"><span class="detail-number">03</span><div><p class="detail-label">Wear</p><p class="detail-value">${escapeHtml(event.dressCode)}<br><span>Come ready to dance.</span></p></div></div></div><div class="action-row"><button class="text-button" id="calendar-button" type="button"><span class="button-icon">＋</span> Add to calendar</button><a class="text-button" href="${mapUrl}" target="_blank" rel="noreferrer"><span class="button-icon">↗</span> Open in Google Maps</a></div></section>
+      <section class="countdown" aria-labelledby="countdown-title"><img class="bloom countdown-spray" src="/assets/floral-spray.svg" alt=""><h3 id="countdown-title">Counting the days until<br>we say <em>I do</em></h3><div class="countdown-grid"><p><span data-unit>00</span>Days</p><p><span data-unit>00</span>Hours</p><p><span data-unit>00</span>Minutes</p><p><span data-unit>00</span>Seconds</p></div></section>
 
-      <section class="story section-grid"><div class="section-petals" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="story-photo" style="background-image: url('${media.image}')"><div class="photo-note">Our<br>favorite<br>chapter</div></div><div class="story-copy"><p class="eyebrow">${escapeHtml(story.eyebrow)}</p><h3>${escapeHtml(story.title)}</h3><p>${escapeHtml(story.message)}</p><span class="signature">A <i>&</i> E</span></div></section>
+      <section class="details section-grid" id="details">${petals}<span class="line-bloom line-tr tone-clay" aria-hidden="true"></span><div class="section-intro"><p class="eyebrow">Save the date</p><h3>Come as you are.<br><em>Stay for the magic.</em></h3></div><div class="detail-list"><div class="detail-row"><span class="detail-number">01</span><div><p class="detail-label">When</p><p class="detail-value">${escapeHtml(event.dateLabel)}<br><span>${escapeHtml(event.timeLabel)}</span></p></div></div><div class="detail-row"><span class="detail-number">02</span><div><p class="detail-label">Where</p><p class="detail-value">${escapeHtml(event.venue)}<br><span>${escapeHtml(event.address)}, ${escapeHtml(event.city)}</span></p></div></div><div class="detail-row"><span class="detail-number">03</span><div><p class="detail-label">Wear</p><p class="detail-value">${escapeHtml(event.dressCode)}<br><span>Come ready to dance.</span></p></div></div></div><div class="action-row"><button class="text-button" id="calendar-button" type="button"><span class="button-icon">＋</span> Add to calendar</button><a class="text-button" href="${mapUrl}" target="_blank" rel="noreferrer"><span class="button-icon">↗</span> Open in Google Maps</a></div></section>
 
-      <section class="gallery-section" aria-labelledby="gallery-title"><div class="section-petals" aria-hidden="true"><span></span><span></span><span></span><span></span></div><img class="floral-sprig floral-sprig-top" src="/assets/floral-sprig.svg" alt=""><div class="gallery-heading"><p class="eyebrow">A few frames</p><h3 id="gallery-title">The two of us,<br><em>in between moments.</em></h3></div><div class="gallery-grid">${galleryMarkup}</div><img class="floral-corner floral-corner-bottom" src="/assets/floral-corner.svg" alt=""></section>
+      <section class="timeline-section" aria-labelledby="timeline-title"><span class="line-bloom line-tr tone-gold" aria-hidden="true"></span><span class="line-bloom line-tl tone-gold" aria-hidden="true"></span><div class="section-heading"><p class="eyebrow">The order of the day</p><h3 id="timeline-title">How the day<br><em>will unfold.</em></h3></div><ol class="timeline">${timelineMarkup}</ol></section>
 
-      <section class="rsvp-section section-grid" id="rsvp"><div class="section-petals" aria-hidden="true"><span></span><span></span><span></span><span></span></div><img class="rsvp-floral" src="/assets/floral-corner.svg" alt=""><div class="rsvp-heading"><p class="eyebrow">Your seat is waiting</p><h3>Will we see<br><em>you there?</em></h3><p class="rsvp-deadline">${escapeHtml(rsvp.deadline)}<br><a href="${escapeHtml(rsvp.contactHref)}">${escapeHtml(rsvp.contactLabel)}</a></p></div><form class="rsvp-form" id="rsvp-form" novalidate><label class="field wide"><span>Your name <b>*</b></span><input name="name" required autocomplete="name" placeholder="First and last name"></label><fieldset class="attendance-field"><legend>Will you be joining us? <b>*</b></legend><label><input type="radio" name="attendance" value="joyfully_accept" required><span>Joyfully accept</span></label><label><input type="radio" name="attendance" value="regretfully_decline"><span>Regretfully decline</span></label></fieldset><label class="field"><span>Number attending</span><select name="guests"><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option></select></label><label class="field"><span>Dietary notes</span><input name="dietary" placeholder="Optional"></label><label class="field wide"><span>A note for the couple</span><textarea name="message" rows="3" placeholder="Leave us a little love..."></textarea></label><button class="submit-button wide" type="submit">Send our RSVP <span>↗</span></button><p class="form-status wide" id="form-status" role="status"></p></form></section>
+      <section class="story section-grid">${petals}<div class="story-photo" id="story-carousel" role="region" aria-roledescription="carousel" aria-label="Photos from our story"><div class="story-track" id="story-track" tabindex="0">${storySlides}</div><div class="photo-note">Our<br>favorite<br>chapter</div><div class="story-controls"><button class="story-arrow" id="story-prev" type="button" aria-label="Previous photo">←</button><span class="story-dots">${storyDots}</span><button class="story-arrow" id="story-next" type="button" aria-label="Next photo">→</button></div></div><div class="story-copy"><p class="eyebrow">${escapeHtml(story.eyebrow)}</p><h3>${escapeHtml(story.title)}</h3><p>${escapeHtml(story.message)}</p><span class="signature">${initials}<img class="signature-bloom" src="/assets/floral-bud.svg" alt=""></span></div></section>
 
-      <footer class="footer"><div class="footer-mark">${escapeHtml(couple.firstName)} <span>&</span> ${escapeHtml(couple.secondName)}</div><p>Made with love for the people we love.</p><button class="music-player" id="music-button" type="button" aria-label="Play background music" aria-pressed="false"><span class="disc" aria-hidden="true"><span>♪</span></span><span class="music-label">Play our song</span></button><audio id="background-audio" loop preload="none"><source src="${media.audio}" type="audio/mpeg"></audio></footer>
+      <section class="gallery-section" aria-labelledby="gallery-title">${petals}<img class="floral-sprig floral-sprig-top" src="/assets/floral-sprig.svg" alt=""><div class="gallery-heading"><p class="eyebrow">A few frames</p><h3 id="gallery-title">The two of us,<br><em>in between moments.</em></h3></div><div class="gallery-grid">${galleryMarkup}</div><img class="bloom corner-br" src="/assets/floral-cluster-soft.svg" alt=""></section>
+
+      <section class="entourage-section" aria-labelledby="entourage-title">${petals}<span class="line-bloom line-tl tone-clay" aria-hidden="true"></span><span class="line-bloom line-tr tone-clay" aria-hidden="true"></span><div class="section-heading"><img class="bloom heading-bloom heading-bloom-left" src="/assets/floral-bud.svg" alt=""><img class="bloom heading-bloom heading-bloom-right" src="/assets/floral-bud.svg" alt=""><p class="eyebrow">Standing beside us</p><h3 id="entourage-title">The people<br><em>who shaped us.</em></h3></div>${entourageMarkup}</section>
+
+      <section class="interlude" aria-label="A favorite photo of the couple"><img class="interlude-image" src="${media.interlude.src}" alt="${escapeHtml(media.interlude.alt)}" loading="lazy"><blockquote class="interlude-quote"><p>${escapeHtml(media.interlude.quote)}</p><cite>${escapeHtml(media.interlude.cite)}</cite></blockquote></section>
+
+      <section class="attire-section section-grid" aria-labelledby="attire-title">${petals}<div class="section-intro"><p class="eyebrow">Attire guide</p><h3 id="attire-title">${escapeHtml(event.dressCode)},<br><em>in our colors.</em></h3><p class="attire-note">${escapeHtml(attire.note)}</p></div><div class="attire-body"><ul class="palette" aria-label="Our wedding palette">${paletteMarkup}</ul><div class="attire-cards"><img class="bloom card-bloom" src="/assets/floral-bud.svg" alt="">${attireCards}</div><p class="attire-avoid"><b>Kindly avoid</b>${escapeHtml(attire.avoid)}</p></div></section>
+
+      <section class="location-section section-grid" aria-labelledby="location-title">${petals}<div class="location-map"><div class="location-frame"><iframe src="${mapEmbedUrl}" title="Map showing ${escapeHtml(event.venue)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div><img class="bloom location-bloom" src="/assets/floral-posy-soft.svg" alt=""></div><div class="location-copy"><p class="eyebrow">Location guide</p><h3 id="location-title">Finding your<br><em>way to us.</em></h3><p class="location-venue">${escapeHtml(event.venue)}</p><p class="location-address">${escapeHtml(event.address)}, ${escapeHtml(event.city)}</p><p class="location-note">${escapeHtml(event.directions)}</p><a class="text-button" href="${directionsUrl}" target="_blank" rel="noreferrer"><span class="button-icon">↗</span> Get directions</a></div></section>
+
+      <section class="faq-section section-grid" aria-labelledby="faq-title">${petals}<span class="line-bloom line-bl tone-clay" aria-hidden="true"></span><div class="section-intro"><p class="eyebrow">Good to know</p><h3 id="faq-title">A few<br><em>little answers.</em></h3><div class="gift-card"><img class="bloom gift-bloom" src="/assets/floral-bud.svg" alt=""><h4>A note on gifts</h4><p>${escapeHtml(giftNote)}</p></div></div><div class="faq-list">${faqMarkup}</div></section>
+
+      <section class="rsvp-section section-grid" id="rsvp">${petals}<span class="line-bloom line-bl tone-gold" aria-hidden="true"></span><div class="rsvp-heading"><img class="bloom rsvp-spray" src="/assets/floral-spray.svg" alt=""><p class="eyebrow">Your seat is waiting</p><h3>Will we see<br><em>you there?</em></h3><p class="rsvp-deadline">${escapeHtml(rsvp.deadline)}<br><a href="${escapeHtml(rsvp.contactHref)}">${escapeHtml(rsvp.contactLabel)}</a></p><figure class="rsvp-photo"><img src="${media.rsvpPhoto.src}" alt="${escapeHtml(media.rsvpPhoto.alt)}" loading="lazy"></figure></div><form class="rsvp-form" id="rsvp-form" novalidate><label class="field wide"><span>Your name <b>*</b></span><input name="name" required autocomplete="name" placeholder="First and last name"></label><fieldset class="attendance-field"><legend>Will you be joining us? <b>*</b></legend><label><input type="radio" name="attendance" value="joyfully_accept" required><span>Joyfully accept</span></label><label><input type="radio" name="attendance" value="regretfully_decline"><span>Regretfully decline</span></label></fieldset><label class="field"><span>Number attending</span><select name="guests"><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option></select></label><label class="field wide"><span>A note for the couple</span><textarea name="message" rows="3" placeholder="Leave us a little love..."></textarea></label><button class="submit-button wide" type="submit">Send our RSVP <span>↗</span></button><p class="form-status wide" id="form-status" role="status"></p></form></section>
+
+      <footer class="footer"><div class="footer-mark">${escapeHtml(couple.firstName)} <span>&</span> ${escapeHtml(couple.secondName)}</div><p>Made with love for the people we love.</p></footer>
+      <button class="vinyl" id="music-button" type="button" aria-label="Background music" aria-pressed="false"><svg class="vinyl-ring" viewBox="0 0 100 100" aria-hidden="true"><path id="vinyl-curve" d="M50 50m-42 0a42 42 0 1 1 84 0a42 42 0 1 1-84 0" fill="none"/><text><textPath href="#vinyl-curve" textLength="262">Tap to play our song • Tap to play our song •</textPath></text></svg><span class="vinyl-disc" aria-hidden="true"></span></button>
+      <audio id="background-audio" src="${media.audio}" loop preload="none"></audio>
     </div>
   </main>
 `
@@ -63,14 +107,49 @@ app.innerHTML = `
 const welcome = document.querySelector<HTMLElement>('#welcome')!
 const invitationPage = document.querySelector<HTMLElement>('#invitation')!
 const openButton = document.querySelector<HTMLButtonElement>('#open-invitation')!
-const openInvitation = () => { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); welcome.classList.add('is-opening'); invitationPage.setAttribute('aria-hidden', 'false'); window.setTimeout(() => { welcome.hidden = true; window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); document.querySelector<HTMLElement>('#top')?.focus({ preventScroll: true }) }, 1450) }
+const openInvitation = () => { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); welcome.classList.add('is-opening'); invitationPage.classList.add('is-open'); playMusic(); invitationPage.setAttribute('aria-hidden', 'false'); window.setTimeout(() => { welcome.hidden = true; window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); document.querySelector<HTMLElement>('#top')?.focus({ preventScroll: true }) }, 1800) }
 openButton.addEventListener('click', openInvitation)
 
 document.querySelector<HTMLButtonElement>('#calendar-button')?.addEventListener('click', () => { const calendar = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wedding RSVP//EN', 'BEGIN:VEVENT', `DTSTART:${event.dateStart}`, `DTEND:${event.dateEnd}`, `SUMMARY:${couple.firstName} & ${couple.secondName} wedding`, `LOCATION:${event.venue}, ${event.address}, ${event.city}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'); const blob = new Blob([calendar], { type: 'text/calendar;charset=utf-8' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `${couple.firstName}-${couple.secondName}-wedding.ics`; link.click(); URL.revokeObjectURL(link.href) })
 
+const storyTrack = document.querySelector<HTMLElement>('#story-track')!
+const storyDotButtons = [...document.querySelectorAll<HTMLButtonElement>('.story-dot')]
+const currentSlide = () => Math.round(storyTrack.scrollLeft / storyTrack.clientWidth)
+const showSlide = (index: number) => storyTrack.scrollTo({ left: ((index + storyDotButtons.length) % storyDotButtons.length) * storyTrack.clientWidth })
+document.querySelector('#story-prev')!.addEventListener('click', () => showSlide(currentSlide() - 1))
+document.querySelector('#story-next')!.addEventListener('click', () => showSlide(currentSlide() + 1))
+storyDotButtons.forEach((dot, index) => dot.addEventListener('click', () => showSlide(index)))
+
+// Auto-advance, paused while the guest is hovering, touching or focused inside the carousel.
+const storyCarousel = document.querySelector<HTMLElement>('#story-carousel')!
+let storyTimer = 0
+const startStoryAutoplay = () => { window.clearInterval(storyTimer); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) storyTimer = window.setInterval(() => showSlide(currentSlide() + 1), 5000) }
+const stopStoryAutoplay = () => window.clearInterval(storyTimer)
+storyCarousel.addEventListener('pointerenter', stopStoryAutoplay)
+storyCarousel.addEventListener('pointerleave', startStoryAutoplay)
+storyCarousel.addEventListener('focusin', stopStoryAutoplay)
+storyCarousel.addEventListener('focusout', startStoryAutoplay)
+startStoryAutoplay()
+storyTrack.addEventListener('keydown', (keyEvent) => { if (keyEvent.key === 'ArrowLeft' || keyEvent.key === 'ArrowRight') { keyEvent.preventDefault(); showSlide(currentSlide() + (keyEvent.key === 'ArrowRight' ? 1 : -1)) } })
+storyTrack.addEventListener('scroll', () => storyDotButtons.forEach((dot, index) => dot.toggleAttribute('aria-current', index === currentSlide())), { passive: true })
+
 const audio = document.querySelector<HTMLAudioElement>('#background-audio')!
 const musicButton = document.querySelector<HTMLButtonElement>('#music-button')!
-musicButton.addEventListener('click', async () => { if (audio.paused) { try { await audio.play(); musicButton.classList.add('is-playing'); musicButton.setAttribute('aria-pressed', 'true'); musicButton.setAttribute('aria-label', 'Pause background music') } catch { musicButton.querySelector<HTMLElement>('.music-label')!.textContent = 'Add music file' } } else { audio.pause(); musicButton.classList.remove('is-playing'); musicButton.setAttribute('aria-pressed', 'false'); musicButton.setAttribute('aria-label', 'Play background music') } })
-audio.addEventListener('error', () => { musicButton.querySelector<HTMLElement>('.music-label')!.textContent = 'Add music file' })
+const musicLabel = musicButton.querySelector('textPath')!
+const setMusicState = (playing: boolean, label = playing ? 'Tap to pause our song' : 'Tap to play our song') => { musicButton.classList.toggle('is-playing', playing); musicButton.setAttribute('aria-pressed', String(playing)); musicLabel.textContent = `${label} • ${label} •` }
+// Browsers only allow sound after a user gesture, so the envelope tap starts the music.
+const playMusic = () => audio.play().then(() => setMusicState(true), () => setMusicState(false))
+musicButton.addEventListener('click', () => { if (audio.paused) { playMusic() } else { audio.pause(); setMusicState(false) } })
+audio.addEventListener('error', () => setMusicState(false, 'Add a music file'))
+
+// ponytail: dateStart is floating local time (same as the .ics), so guests in other time zones count to their own 4pm; add a UTC offset if that matters.
+const weddingTime = new Date(event.dateStart.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3T$4:$5:$6')).getTime()
+const countdownUnits = [...document.querySelectorAll<HTMLElement>('[data-unit]')]
+const updateCountdown = () => { const seconds = Math.max(0, Math.floor((weddingTime - Date.now()) / 1000)); [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60].forEach((value, index) => { countdownUnits[index].textContent = String(value).padStart(2, '0') }) }
+updateCountdown()
+window.setInterval(updateCountdown, 1000)
 
 document.querySelector<HTMLFormElement>('#rsvp-form')?.addEventListener('submit', (submitEvent) => { submitEvent.preventDefault(); const form = submitEvent.currentTarget as HTMLFormElement; const status = document.querySelector<HTMLElement>('#form-status')!; if (!form.checkValidity()) { form.classList.add('has-error'); status.textContent = 'Please complete your name and attendance choice.'; form.reportValidity(); return }; form.classList.remove('has-error'); form.reset(); status.textContent = 'Thank you. Your RSVP is noted with us.' })
+
+const revealObserver = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); revealObserver.unobserve(entry.target) } }), { threshold: 0.15 })
+document.querySelectorAll('.section-intro, .section-heading, .interlude-quote, .detail-list, .timeline li, .story-photo, .story-copy, .gallery-heading, .gallery-card, .entourage-row, .attire-body, .location-map, .location-copy, .faq-list, .rsvp-heading, .rsvp-form').forEach((element) => { element.classList.add('reveal'); revealObserver.observe(element) })
