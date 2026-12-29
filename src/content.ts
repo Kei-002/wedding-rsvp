@@ -153,39 +153,35 @@ export const invitation: InvitationContent = {
   media: {
     // Placeholder photos: swap for the couple's own images (e.g. '/assets/our-photo.jpg').
     storyImages: [
-      { src: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1200&q=85', alt: 'Two hands with wedding rings resting on a bouquet' },
-      { src: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=1200&q=85', alt: 'A pair of gold wedding bands' },
-      { src: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=85', alt: 'Two decorated chairs on a lawn by the water' },
-      { src: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85', alt: 'A reception table set with flowers and glassware' },
+      { src: '/photos/story-01-1440.webp', alt: 'Holding hands at a stone arch' },
+      { src: '/photos/story-02-1440.webp', alt: 'A close-up of their rings' },
+      { src: '/photos/story-03-1440.webp', alt: 'Running together across the grass' },
+      { src: '/photos/story-04-1440.webp', alt: 'An embrace in the sunshine' },
     ],
     heroPhotos: [
-      { src: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=500&h=620&q=80', alt: 'The couple smiling together by the water' },
-      { src: 'https://images.unsplash.com/photo-1460978812857-470ed1c77af0?auto=format&fit=crop&w=500&h=620&q=80', alt: 'A black and white photo of the couple beneath a veil' },
-      { src: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=500&h=620&q=80', alt: 'The couple sharing a kiss under falling petals' },
-      { src: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?auto=format&fit=crop&w=500&h=620&q=80', alt: 'The couple walking together beneath the palms' },
+      { src: '/photos/hero-01-1440.webp', alt: 'Denise and Jhon Paul smiling together' },
+      { src: '/photos/hero-02-1440.webp', alt: 'Laughing in front of the stone fountain' },
+      { src: '/photos/hero-03-1440.webp', alt: 'A burgundy gown in the garden' },
+      { src: '/photos/hero-04-1440.webp', alt: 'A sunny garden selfie' },
     ],
-    rsvpPhoto: { src: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=700&h=880&q=80', alt: 'The couple embracing on a pebble beach' },
+    rsvpPhoto: { src: '/photos/rsvp-portrait-1440.webp', alt: 'Standing beneath a stone arch in evening wear' },
     interlude: {
-      src: 'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=2000&h=1100&q=80',
-      alt: 'The couple walking hand in hand across the hills',
+      src: '/photos/interlude-wide-1440.webp', alt: 'The couple beneath a tree overlooking the hills',
       quote: 'Whatever our souls are made of, his and mine are the same.',
       cite: 'Emily Brontë',
     },
     audio: '/assets/wedding-music.mp3',
     prenupImages: [
       {
-        src: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
-        alt: 'A couple walking together outdoors',
+        src: '/photos/gallery-01-1440.webp', alt: 'Seated together behind wildflowers',
         caption: 'The beginning',
       },
       {
-        src: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1200&q=85',
-        alt: 'A couple holding hands in a garden',
+        src: '/photos/gallery-02-1440.webp', alt: 'A quiet moment on the lawn',
         caption: 'In every season',
       },
       {
-        src: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=85',
-        alt: 'A couple celebrating together',
+        src: '/photos/gallery-03-1440.webp', alt: 'Denise and Jhon Paul in formalwear on the hillside',
         caption: 'Our favorite yes',
       },
     ],
