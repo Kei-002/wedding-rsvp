@@ -1,0 +1,38 @@
+import {identity,check} from './auth.mjs'
+import {scope} from './db.mjs'
+import {shell,client} from './admin.mjs'
+const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
+ 'Content-Security-Policy':"default-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}
+const send=(value,type)=>new Response(value,{headers:{...headers,'Content-Type':type+'; charset=utf-8'}})
+const json=value=>send(JSON.stringify(value),'application/json')
+export async function handle(req,env,authenticate=identity){
+ try{
+   const {pathname:path,origin}=new URL(req.url)
+   if(!/^\/(admin|api)(\/|$)/.test(path)) return env.ASSETS.fetch(req)
+   const {q}=scope(env)
+   const post=req.method==='POST'
+   check(post||req.method==='GET',405)
+   let body
+   if(post){
+     check(req.headers.get('origin')===origin&&req.headers.get('content-type')==='application/json',403)
+     const raw=await req.text()
+     check(raw.length<64000,413)
+     try{body=JSON.parse(raw)}catch{check(false)}
+     check(body&&typeof body==='object'&&!('event' in body))
+   }
+   const actor=await authenticate(req,env)
+   check(actor,403)
+   const member=await q('SELECT role,title FROM members JOIN events ON events.id=members.event WHERE event=? AND email=?',actor).first()
+   check(member&&(!post||member.role==='editor'),403)
+   if(!post){
+     if(path==='/admin'||path==='/admin/')return send(shell,'text/html')
+     if(path==='/admin/app.js')return send('('+client.toString()+')()','text/javascript')
+     if(path==='/admin/data')return json(member)
+   }
+   check(false,404)
+ }catch(e){
+   if(e instanceof Response)return e
+   return new Response('Unable to complete request',{status:/constraint/i.test(e.message)?409:500})
+ }
+}
+export default {fetch:(req,env)=>handle(req,env)}
