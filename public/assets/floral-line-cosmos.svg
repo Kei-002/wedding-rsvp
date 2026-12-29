@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="leaf">
+      <path d="M0 0C-19-22-10-46 16-66C14-47 32-15 0 0Z"/>
+      <path stroke-width="1.4" d="M0 0Q-1-24 13-56M1-13Q6-17 12-28M3-23Q-3-30 0-38M7-36L13-45"/>
+    </g>
+    <g id="petal">
+      <path d="M-6-13Q-34-59-21-69Q-15-76-9-70Q-2-81 6-72Q17-78 22-67Q26-49 5-13"/>
+      <path stroke-width="1.3" d="M-3-24L-11-59M1-30L3-65M6-31L16-60"/>
+    </g>
+    <g id="cosmos">
+      <use href="#petal" transform="rotate(0) scale(1 1)"/>
+      <use href="#petal" transform="rotate(45) scale(1 0.92)"/>
+      <use href="#petal" transform="rotate(90) scale(1 1.04)"/>
+      <use href="#petal" transform="rotate(135) scale(1 0.91)"/>
+      <use href="#petal" transform="rotate(180) scale(1 1)"/>
+      <use href="#petal" transform="rotate(225) scale(1 0.96)"/>
+      <use href="#petal" transform="rotate(270) scale(1 1.02)"/>
+      <use href="#petal" transform="rotate(315) scale(1 0.93)"/>
+      <circle r="14"/>
+      <path stroke-dasharray="1 5" stroke-width="3.5" d="M0-9A9 9 0 1 1-.1-9M0-4A4 4 0 1 1-.1-4"/>
+    </g>
+  </defs>
+  <path d="M121 161C157 225 90 272 133 349M124 330Q98 235 59 208M121 271Q127 211 216 170"/>
+  <use href="#cosmos" transform="translate(107 96) rotate(-16)"/>
+  <use href="#cosmos" transform="translate(225 126) rotate(21) scale(.68)"/>
+  <use href="#cosmos" transform="translate(55 177) rotate(10) scale(.46)"/>
+  <use href="#leaf" transform="translate(122 316) rotate(43) scale(1.2)"/>
+  <use href="#leaf" transform="translate(112 291) rotate(-78) scale(.87)"/>
+  <use href="#leaf" transform="translate(164 203) rotate(70) scale(.88)"/>
+</svg>

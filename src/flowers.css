@@ -1,0 +1,109 @@
+.line-drawing {
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+
+  animation: none;
+}
+.line-drawing svg { display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .line-drawing :is(path, circle, ellipse) {
+    --drawn: clamp(0, (var(--progress, 0) - var(--start)) / .46, 1);
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: calc(1 - var(--drawn));
+    opacity: min(1, var(--drawn) * 12);
+  }
+}
+.envelope-botanical svg { display: block; width: 100%; height: auto; overflow: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .envelope-botanical-right { --offset: 105ms; }
+  .envelope-botanical :is(.grow-stem, .open-bloom, .unfurl) {
+    transform-origin: 0 0;
+    animation: sprout 1.32s cubic-bezier(.25,.6,.25,1) calc(var(--start) + var(--offset, 0ms)) both;
+  }
+  .envelope-botanical .open-bloom { animation-name: open-flower; }
+  .envelope-botanical .unfurl {
+    animation-name: open-petal;
+    animation-delay: calc(var(--open) + var(--offset, 0ms));
+    animation-duration: 1.12s;
+  }
+}
+@keyframes sprout {
+  from { transform: rotate(-12deg) scale(.24); opacity: 0; }
+  to { transform: rotate(0) scale(1); opacity: 1; }
+}
+@keyframes open-flower {
+  from { transform: rotate(-9deg) scale(.18); opacity: 0; }
+  38% { opacity: 1; }
+  to { transform: rotate(0) scale(1); opacity: 1; }
+}
+@keyframes open-petal {
+  from { transform: rotate(14deg) scale(.3); opacity: .25; }
+  to { transform: rotate(0) scale(1); opacity: 1; }
+}
+
+/* One viewport layer keeps each petal in flight through scrolling and the envelope reveal. */
+.falling-petals {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  overflow: clip;
+  container-type: size;
+  mix-blend-mode: multiply;
+}
+.falling-petals span {
+  position: absolute;
+  top: -24px;
+  left: var(--x);
+  width: 10px;
+  height: 17px;
+  border-radius: 95% 8% 90% 12%;
+  background: linear-gradient(125deg, #602034, #a54a5b);
+  animation: drift-down var(--duration) linear var(--delay) infinite;
+}
+.falling-petals {
+  span:nth-child(1) { --x: 5%; --duration: 22s; --delay: -13s; }
+  span:nth-child(2) { --x: 14%; --duration: 26s; --delay: -5s; }
+  span:nth-child(3) { --x: 23%; --duration: 19s; --delay: -16s; }
+  span:nth-child(4) { --x: 35%; --duration: 27s; --delay: -9s; }
+  span:nth-child(5) { --x: 46%; --duration: 21s; --delay: -2s; }
+  span:nth-child(6) { --x: 56%; --duration: 24s; --delay: -17s; }
+  span:nth-child(7) { --x: 68%; --duration: 23s; --delay: -11s; }
+  span:nth-child(8) { --x: 77%; --duration: 18s; --delay: -5s; }
+  span:nth-child(9) { --x: 86%; --duration: 28s; --delay: -26s; }
+  span:nth-child(10) { --x: 94%; --duration: 20s; --delay: -8s; }
+  span:nth-child(even) { scale: -1 1; }
+  /* Curled blush petals, small russet tips and broad wine petals. */
+  span:nth-child(3n+2) {
+    width: 14px; height: 16px;
+    border-radius: 70% 35% 80% 18%;
+    background: radial-gradient(ellipse at 75% 23%, #f5c1a9, #c97876 55%, #963d53);
+  }
+  span:nth-child(3n) {
+    width: 7px; height: 15px;
+    border-radius: 100% 15% 90% 8%;
+    background: linear-gradient(75deg, #773c31, #ce8d5c);
+  }
+  span:nth-child(4), span:nth-child(10) {
+    width: 16px; height: 19px;
+    clip-path: path('M3 18C1 13 -3 3 4 1Q7 0 9 3Q16 0 16 6C16 13 7 15 3 18Z');
+    border-radius: 0;
+    background: linear-gradient(45deg, #5b1029, #ac425d 60%, #dc8584);
+  }
+  span:nth-child(6), span:nth-child(7) { scale: .73; }
+  span:nth-child(1) { scale: 1.2; }
+}
+@keyframes drift-down {
+  0% { transform: translate(0, 0) rotate(10deg); opacity: 0; }
+  12% { opacity: .32; }
+  25% { transform: translate(2vw, calc(25cqh + 12px)) rotate(90deg) scaleX(.52); opacity: .2; }
+  50% { transform: translate(-1.5vw, calc(50cqh + 24px)) rotate(155deg); opacity: .36; }
+  75% { transform: translate(1vw, calc(75cqh + 36px)) rotate(230deg) scaleX(.68); opacity: .24; }
+  92% { opacity: .3; }
+  100% { transform: translate(-1vw, calc(100cqh + 48px)) rotate(320deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .falling-petals span { animation: none; top: var(--x); opacity: .18; transform: rotate(38deg); }
+  .falling-petals span:nth-child(even) { top: calc(100% - var(--x)); }
+}

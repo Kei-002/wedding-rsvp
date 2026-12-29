@@ -56,9 +56,9 @@ export const invitation: InvitationContent = {
     shortLine: 'Joyfully request the honor of your presence as we celebrate our union.',
   },
   event: {
-    dateLabel: 'Saturday, October 18, 2026',
-    dateStart: '20261018T160000',
-    dateEnd: '20261018T220000',
+    dateLabel: 'Wednesday, March 3, 2027',
+    dateStart: '20270303T160000',
+    dateEnd: '20270303T220000',
     timeLabel: '4:00 in the afternoon',
     venue: 'The Glasshouse Garden',
     address: '18 Garden Lane',
@@ -68,7 +68,7 @@ export const invitation: InvitationContent = {
     directions: 'Free parking is available beside the garden entrance, and ride-hailing drop-off is at the main gate on Garden Lane.',
   },
   rsvp: {
-    deadline: 'Please reply by September 1, 2026',
+    deadline: 'Please reply by January 15, 2027',
     contactLabel: 'hello@example.com',
     contactHref: 'mailto:hello@example.com',
   },

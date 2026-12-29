@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 104" fill="none">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="1" x2=".85" y2=".05">
+      <stop stop-color="#bd824a"/>
+      <stop offset=".28" stop-color="#ffe1a2"/>
+      <stop offset=".52" stop-color="#d6a15d"/>
+      <stop offset=".78" stop-color="#fff0bb"/>
+      <stop offset="1" stop-color="#c48a4a"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#gold)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- A cut stem with a single side shoot. -->
+    <path pathLength="1" style="--delay:150ms;--duration:710ms" d="M26 98C46 78 31 61 49 39"/>
+    <path pathLength="1" style="--delay:450ms;--duration:360ms" d="M37 74C33 60 22 62 18 43"/>
+    <path pathLength="1" style="--delay:810ms;--duration:320ms" d="M18 45C10 43 6 34 8 27Q14 27 17 33Q18 27 23 25C27 33 25 40 18 45Z"/>
+    <path pathLength="1" style="--delay:1010ms;--duration:170ms" d="M13 28Q15 22 19 24L21 28" stroke-width="1.6"/>
+    <path pathLength="1" style="--delay:1110ms;--duration:100ms" d="M17 33L18 39" stroke-width="1.6"/>
+    <path pathLength="1" style="--delay:510ms;--duration:410ms" d="M37 81C44 61 61 66 72 51C69 72 57 76 37 81Z"/>
+    <path pathLength="1" style="--delay:340ms;--duration:320ms" d="M35 88C23 86 13 78 10 65Q27 68 35 88Z"/>
+    <path pathLength="1" style="--delay:770ms;--duration:200ms" d="M41 78Q56 70 63 64" stroke-width="1.4"/>
+    <path pathLength="1" style="--delay:560ms;--duration:160ms" d="M30 84L18 73" stroke-width="1.4"/>
+    <!-- Cupped garden rose -->
+    <path pathLength="1" style="--delay:935ms;--duration:485ms" d="M49 43C36 39 30 29 33 17Q42 18 50 25Q60 15 75 19C72 33 63 42 49 43Z"/>
+    <path pathLength="1" style="--delay:1320ms;--duration:370ms" d="M38 17Q37 9 46 10Q51 3 58 9Q71 7 69 18"/>
+    <path pathLength="1" style="--delay:1500ms;--duration:235ms" d="M44 20Q48 12 59 14Q64 14 64 18"/>
+    <path pathLength="1" style="--delay:1570ms;--duration:175ms" d="M51 25Q57 31 55 37"/>
+    <path pathLength="1" style="--delay:1640ms;--duration:160ms" d="M54 29Q60 23 68 22"/>
+    <path pathLength="1" style="--delay:1710ms;--duration:165ms" d="M39 25Q42 34 49 36" stroke-width="1.4"/>
+    <path pathLength="1" style="--delay:1780ms;--duration:160ms" d="M59 35L65 30" stroke-width="1.4"/>
+    <path pathLength="1" style="--delay:1850ms;--duration:170ms" d="M50 20Q53 17 57 19" stroke-width="1.4"/>
+  </g>
+</svg>

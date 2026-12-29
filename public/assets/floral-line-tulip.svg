@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="leaf">
+      <path d="M0 0C-19-22-10-46 16-66C14-47 32-15 0 0Z"/>
+      <path stroke-width="1.4" d="M0 0Q-1-24 13-56M1-13Q6-17 12-28M3-23Q-3-30 0-38M7-36L13-45"/>
+    </g>
+  </defs>
+  <path d="M129 155C139 207 78 259 114 350M133 155Q139 192 118 226"/>
+  <g transform="translate(131 156) rotate(-18)">
+    <path d="M0 0C-62-6-49-75-65-111Q-25-96-6-65Q10-102 58-123C42-82 68-10 0 0Z"/>
+    <path d="M-6-65Q8-43 0-13M-4-3Q-25-47 38-96M-42-98Q-37-124-19-132Q-2-129 11-95M-10-127Q10-144 25-138L35-110"/>
+    <path stroke-width="1.3" d="M-43-84Q-16-60-17-25M-40-65Q-35-36-23-25M8-11Q37-33 40-79M10-22Q16-45 28-57M-24-118L-18-104"/>
+  </g>
+  <path d="M108 331C99 217 211 200 235 95C250 237 154 219 108 331ZM103 313C22 274 63 203 21 148Q99 202 103 313Z"/>
+  <path stroke-width="1.5" d="M111 307Q125 249 193 197Q216 174 228 135M95 302Q57 259 53 216"/>
+  <use href="#leaf" transform="translate(122 288) rotate(61) scale(1.45)"/>
+</svg>

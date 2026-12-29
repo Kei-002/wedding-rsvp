@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="leaf">
+      <path d="M0 0C-19-22-10-46 16-66C14-47 32-15 0 0Z"/>
+      <path stroke-width="1.4" d="M0 0Q-1-24 13-56M1-13Q6-17 12-28M3-23Q-3-30 0-38M7-36L13-45"/>
+    </g>
+    <g id="bell">
+      <path d="M0 0C-22 4-12 24-26 32Q-17 39-10 33Q-1 44 8 34Q15 40 23 34C12 23 22 6 0 0Z"/>
+      <path stroke-width="1.5" d="M-10 33Q-5 27 0 32Q4 28 8 34M-8 25Q-9 13-3 7M4 8Q10 18 8 24M-4 39Q0 51 5 39"/>
+    </g>
+  </defs>
+  <path d="M91 349C71 275 41 90 151 48Q203 27 249 61M96 348Q69 225 99 146"/>
+  <path d="M230 49Q241 53 244 77M186 41Q203 45 204 84M143 52Q162 52 163 99M112 76Q120 51 93 43M91 116Q114 96 125 136M79 162Q73 121 46 118"/>
+  <use href="#bell" transform="translate(244 77) rotate(-27) scale(.74)"/>
+  <use href="#bell" transform="translate(204 84) rotate(-14) scale(.9)"/>
+  <use href="#bell" transform="translate(163 99) rotate(-6)"/>
+  <use href="#bell" transform="translate(93 43) rotate(38) scale(.83)"/>
+  <use href="#bell" transform="translate(125 136) rotate(-17) scale(1.05)"/>
+  <use href="#bell" transform="translate(46 118) rotate(24)"/>
+  <path d="M98 338Q119 182 249 164C176 193 206 304 98 338ZM88 328Q5 277 24 185Q77 215 88 328Z"/>
+  <path stroke-width="1.4" d="M102 331Q146 231 223 178M109 329Q153 293 181 233M80 316Q37 251 29 204"/>
+</svg>
