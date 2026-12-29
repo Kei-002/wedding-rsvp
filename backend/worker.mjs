@@ -1,3 +1,4 @@
+import {save,link,list} from './guests.mjs'
 import {identity,check} from './auth.mjs'
 import {scope} from './db.mjs'
 import {shell,client} from './admin.mjs'
@@ -27,7 +28,10 @@ export async function handle(req,env,authenticate=identity){
    if(!post){
      if(path==='/admin'||path==='/admin/')return send(shell,'text/html')
      if(path==='/admin/app.js')return send('('+client.toString()+')()','text/javascript')
-     if(path==='/admin/data')return json(member)
+     if(path==='/admin/data')return json({...member,...await list(env)})
+   }else{
+     if(path==='/admin/save')return json(await save(env,body,actor))
+     if(path==='/admin/link')return json(await link(env,body,actor))
    }
    check(false,404)
  }catch(e){

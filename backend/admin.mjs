@@ -20,10 +20,62 @@ export function client(){
    if(!res.ok)throw Error(res.status===409?'Changed elsewhere. Refresh before editing.':'Request rejected. Check fields and permissions.')
    return res.json()
  }
+ const roster=h=>data.guests.filter(g=>g.house===h.id)
+ const input=(key,label,v='',type='text')=>'<label>'+label+'<input type="'+type+'" name="'+key+'" value="'+esc(v)+'"></label>'
+ const archive=v=>'<label>Visibility<select name="archived"><option value="">Active</option><option value="1" '+(v?'selected':'')+'>Archived</option></select></label>'
+ function slot(g={}){
+   return '<fieldset class="row" data-id="'+esc(g.id)+'" data-plus="'+Number(!!g.companion)+'">'+input('name',g.companion?'Plus-one':'Guest',g.name)+input('diet','Dietary notes',g.diet)+(g.id?archive(g.archived):'<button type=button data-remove>Remove</button>')+'</fieldset>'
+ }
+ function edit(h){
+   return '<form data-save="'+esc(h.id)+'"><div class=row>'+input('label','Household',h.label)+input('email','Contact email',h.email,'email')+input('category','Group',h.category)+archive(h.archived)+'</div><div class=slots>'+
+     (h.id?roster(h).map(slot).join(''):slot())+'</div><div class=row><button type=button data-add="0">Add guest</button><button type=button data-add="1">Add plus-one</button><button>Save household</button></div><p>Saving revokes existing links. Keep at least one active named guest.</p></form>'
+ }
+ const read=el=>Object.fromEntries(new FormData(el))
+ const editor=()=>data.role==='editor'
+ function directory(){
+   section.innerHTML='<h2>'+page+'</h2><div class=row>'+input('search','Find a name, group or email')+'<label>Attendance<select name=answer><option value="">All</option><option>accepted</option><option>declined</option><option>pending</option></select></label><label>Households<select name=visibility><option value="0">Active</option><option value="1">Archived</option></select></label></div>'+
+    (editor()&&page==='Guests'?'<article><details><summary>Add household</summary>'+edit({})+'</details></article>':'')+'<div id=results></div>'
+   function render(){
+     const value=k=>section.querySelector('[name='+k+']').value
+     section.querySelector('#results').innerHTML=data.houses.filter(h=>String(h.archived)===value('visibility')&&
+       [h.label,h.email,h.category,...roster(h).map(g=>g.name)].join(' ').toLowerCase().includes(value('search').toLowerCase())&&
+       (!value('answer')||roster(h).some(g=>!g.archived&&g.answer===value('answer')))).map(h=>
+         '<article><strong>'+esc(h.label)+'</strong> · '+esc(h.category)+' · '+esc(h.email)+'<p>'+roster(h).map(g=>esc(g.name)+' — '+(g.archived?'archived':g.answer)).join('<br>')+'</p>'+
+         (editor()&&page==='Guests'?'<details><summary>Edit household</summary>'+edit(h)+'</details>'+(!h.archived?'<button data-link="'+h.id+'">'+(h.linked?'Replace':'Create')+' & copy invitation link</button>':''):'')+
+         '</article>').join('')||'<p>No matching households.</p>'
+   }
+   section.querySelectorAll('[name=search],[name=visibility],[name=answer]').forEach(el=>el.oninput=render)
+   render()
+ }
+ async function run(fn){
+   message.textContent=''
+   try{await fn();await show()}catch(e){message.textContent=e.message}
+ }
+ section.onclick=e=>{
+   const t=e.target
+   if(t.hasAttribute('data-remove'))t.closest('fieldset').remove()
+   if(t.dataset.add)t.form.querySelector('.slots').insertAdjacentHTML('beforeend',slot({companion:+t.dataset.add,name:+t.dataset.add?'Plus-one':''}))
+   if(t.dataset.link)run(async()=>{
+     const {id,version}=data.houses.find(h=>h.id===t.dataset.link)
+     const {token}=await api('link',{id,version})
+     const url=location.origin+'/#invite='+token
+     try{await navigator.clipboard.writeText(url);message.textContent='Invitation link copied.'}catch{message.textContent='Copy this private link '+url}
+   })
+ }
+ section.onsubmit=e=>{
+   e.preventDefault()
+   const f=e.target,id=f.dataset.save
+   const guests=[...f.querySelectorAll('fieldset')].map(el=>({id:el.dataset.id,companion:+el.dataset.plus,...Object.fromEntries([...el.querySelectorAll('[name]')].map(i=>[i.name,i.value]))}))
+   run(async()=>{
+     await api('save',{...read(f),id,version:data.houses.find(h=>h.id===id)?.version,guests})
+     message.textContent='Household saved.'
+   })
+ }
  async function show(){
    page=pages.find(p=>encodeURIComponent(p)===location.hash.slice(1))||pages[0]
    document.querySelector('nav').innerHTML=pages.map(p=>'<a '+(p===page?'aria-current="page"':'')+' href="#'+encodeURIComponent(p)+'">'+p+'</a>').join('')
    data=await api('data')
+   if(page==='Guests'||page==='RSVPs')return directory()
    section.innerHTML='<h2>'+page+'</h2>'+(page===pages[0]?esc(data.title)+' · '+data.role:'Planned for a later release.')
  }
  function refresh(){show().catch(()=>message.textContent='Unable to load. Refresh to sign in again.')}
