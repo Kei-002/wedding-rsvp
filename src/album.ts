@@ -67,9 +67,37 @@ export function setupAlbum(open: (i: number, card: HTMLButtonElement) => void) {
   let start = -1
   let outgoing: HTMLElement | undefined
   let arrivals: Animation[] = []
-  function render(index: number) {
+  let requested = 0
+  let revision = 0
+  const previews = new Map<number, Promise<HTMLImageElement[]>>()
+  function prepare(first: number) {
+    const cached = previews.get(first)
+    if (cached) return cached
+    const ready = Promise.all(photos.slice(first, first + spreadSize).map(async photo => {
+      const image = new Image()
+      image.draggable = false
+      image.alt = photo.alt
+      image.src = photo.src.replace('-1440', '-480')
+      try {
+        await image.decode()
+      } catch {
+        // Keep the accessible description if a download fails.
+        image.removeAttribute('src')
+      }
+      return image
+    }))
+    previews.set(first, ready)
+    return ready
+  }
+
+  async function render(index: number) {
     const target = Math.floor(((index + photos.length) % photos.length) / spreadSize) * spreadSize
+    requested = target
+    const request = ++revision
     if (target === start) return
+    const incoming = await prepare(target)
+    if (request !== revision) return
+    previews.delete(target)
     const direction = index < start ? -1 : 1
     const animate = start >= 0 && !reduced.matches
     const page = target / spreadSize
@@ -92,6 +120,7 @@ export function setupAlbum(open: (i: number, card: HTMLButtonElement) => void) {
     spread.dataset.layout = String(page)
     cards.forEach((card, n) => {
       const photo = photos[start + n]
+      card.disabled = false
       card.hidden = !photo
       if (!photo) return
       const tilt = tilts[page]?.[n]
@@ -106,16 +135,29 @@ export function setupAlbum(open: (i: number, card: HTMLButtonElement) => void) {
           { opacity: 1, transform: 'none' },
         ], { duration: 420, delay: 100 + order * 27, fill: 'backwards', easing: 'cubic-bezier(.2,.7,.3,1)' }))
       }
-      const img = card.querySelector('img')!
-      img.src = photo.src.replace('-1440', '-480')
-      img.alt = photo.alt
+      card.querySelector('img')!.replaceWith(incoming[n])
+
+
       card.querySelector('span')!.textContent = photo.caption
     })
+    const upcoming = (start + spreadSize) % photos.length
+    const previous = start === 0 ? Math.floor((photos.length - 1) / spreadSize) * spreadSize : start - spreadSize
+    for (const key of previews.keys()) {
+      if (key !== upcoming && key !== previous) previews.delete(key)
+    }
+    void prepare(direction > 0 ? upcoming : previous)
     count.textContent = (start + 1) + '–' + Math.min(start + spreadSize, photos.length) + ' / ' + photos.length
   }
-  render(0)
-  prev.onclick = () => render(start === 0 ? photos.length - 1 : start - spreadSize)
-  next.onclick = () => render(start + spreadSize)
+  cards.forEach(card => { card.disabled = true })
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      observer.disconnect()
+      if (start === -1 && revision === 0) void render(0)
+    }
+  }, { rootMargin: '800px' })
+  observer.observe(spread)
+  prev.onclick = () => render(requested === 0 ? photos.length - 1 : requested - spreadSize)
+  next.onclick = () => render(requested + spreadSize)
   spread.onkeydown = e => {
     if (e.key === 'ArrowLeft') prev.click()
     if (e.key === 'ArrowRight') next.click()

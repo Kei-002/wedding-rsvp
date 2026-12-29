@@ -156,11 +156,40 @@ const updateStack = setupAlbum((index, card) => {
     ], { duration: 430, easing: 'cubic-bezier(.22,.72,.24,1)' })
   }
 })
-viewer.addEventListener('close', () => { if (album === photos) updateStack(photoIndex) })
-function showPrint(index: number) {
-  const direction = Math.sign(index - photoIndex)
-  const sliding = viewer.open && album === photos && direction && !matchMedia('(prefers-reduced-motion: reduce)').matches
-  photoIndex = (index + album.length) % album.length
+let requestedPhoto = 0
+let viewerRevision = 0
+const neighbors = new Map<number, Promise<HTMLImageElement>>()
+function preparePrint(index: number) {
+  const cached = neighbors.get(index)
+  if (cached) return cached
+  const image = new Image()
+  image.src = photos[index].src
+  const ready = image.decode().then(() => image).catch(() => {
+    // The visible image can retry if speculative loading failed.
+    if (neighbors.get(index) === ready) neighbors.delete(index)
+    return image
+  })
+  neighbors.set(index, ready)
+  return ready
+}
+
+viewer.addEventListener('close', () => {
+  viewerRevision++
+  neighbors.clear()
+  if (album === photos) updateStack(photoIndex)
+})
+
+async function showPrint(index: number) {
+  const revision = ++viewerRevision
+  const direction = Math.sign(index - requestedPhoto)
+  requestedPhoto = (index + album.length) % album.length
+  const browsing = viewer.open && album === photos
+  if (browsing) {
+    await preparePrint(requestedPhoto)
+    if (revision !== viewerRevision || !viewer.open) return
+  }
+  const sliding = browsing && requestedPhoto !== photoIndex && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  photoIndex = requestedPhoto
   const photo = album[photoIndex]
   if (album === photos) {
     const angle = [-1, 1.6, -2, .8, -1.5, 2][photoIndex % 6]
@@ -180,6 +209,15 @@ function showPrint(index: number) {
   viewerPrint.querySelector('figcaption')!.textContent = album === photos ? photos[photoIndex].caption : ''
   enlarged.src = photo.src
   enlarged.alt = photo.alt
+  if (album === photos) {
+    const before = (photoIndex + photos.length - 1) % photos.length
+    const after = (photoIndex + 1) % photos.length
+    for (const key of neighbors.keys()) {
+      if (key !== before && key !== after) neighbors.delete(key)
+    }
+    void preparePrint(after)
+    void preparePrint(before)
+  }
   viewer.querySelector('span')!.textContent = (photoIndex + 1) + ' / ' + album.length
 }
 prints.forEach((print, index) => print.addEventListener('click', () => {
@@ -196,8 +234,8 @@ document.querySelectorAll('.expand-photo').forEach((button, index) => {
 })
 const [closeViewer, previous, next] = Array.from(viewer.querySelectorAll('button'))
 closeViewer.onclick = () => viewer.close()
-previous.onclick = () => showPrint(photoIndex - 1)
-next.onclick = () => showPrint(photoIndex + 1)
+previous.onclick = () => showPrint(requestedPhoto - 1)
+next.onclick = () => showPrint(requestedPhoto + 1)
 viewer.onkeydown = e => {
   if (e.key === 'ArrowLeft') previous.click()
   if (e.key === 'ArrowRight') next.click()
@@ -207,7 +245,7 @@ let startX = 0
 enlarged.ontouchstart = e => { startX = e.touches[0].clientX }
 enlarged.ontouchend = e => {
   const distance = e.changedTouches[0].clientX - startX
-  if (Math.abs(distance) > 45) showPrint(photoIndex - Math.sign(distance))
+  if (Math.abs(distance) > 45) showPrint(requestedPhoto - Math.sign(distance))
 }
 
 function releasePrints() {
