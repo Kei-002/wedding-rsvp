@@ -27,13 +27,23 @@ function prepareDrawing(source: string) {
 export function animateFlowers() {
   const frames = new Set<HTMLElement>()
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const nearby = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const frame = entry.target as HTMLElement
+      if (entry.isIntersecting) frames.add(frame)
+      else frames.delete(frame)
+    }
+    schedule()
+  }, { rootMargin: '150px 0px' })
   let scheduled = false
 
   function update() {
     scheduled = false
     const remaining = Math.max(0, document.documentElement.scrollHeight - innerHeight - scrollY)
-    for (const frame of frames) {
-      const { top, height } = frame.getBoundingClientRect()
+    // Read geometry before updating SVG styles to avoid repeated layout work.
+    const positions = Array.from(frames, frame => ({ frame, rect: frame.getBoundingClientRect() }))
+    for (const { frame, rect } of positions) {
+      const { top, height } = rect
       const travel = Math.min((innerHeight + height) * .43, Math.max(1, innerHeight - top + remaining))
       const progress = motion.matches ? 1 : Math.min(1, Math.max(0, (innerHeight - top) / travel))
       const value = progress.toFixed(3)
@@ -44,6 +54,7 @@ export function animateFlowers() {
   }
 
   function schedule() {
+    if (!frames.size) return
     if (!scheduled) requestAnimationFrame(update)
     scheduled = true
   }
@@ -64,7 +75,7 @@ export function animateFlowers() {
       const drawing = await drawings.get(name)!
       frame.replaceChildren(drawing.cloneNode(true))
       frame.classList.add('line-drawing')
-      frames.add(frame)
+      nearby.observe(frame)
       schedule()
     } catch {
       // Leave the original CSS mask in place if the drawing cannot load.

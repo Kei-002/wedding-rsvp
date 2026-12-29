@@ -25,8 +25,8 @@ const escapeHtml = (value: string) =>
 const initials = `${escapeHtml(couple.firstName.charAt(0))}<span>&</span>${escapeHtml(couple.secondName.charAt(0))}`
 document.title = `${couple.firstName} & ${couple.secondName} | Wedding Invitation`
 
-const galleryMarkup = media.prenupImages.map((image, index) => `<figure class="gallery-card gallery-card-${index + 1}"><img src="${image.src.replace("-1440","-480")}" srcset="${image.src.replace("-1440","-480")} 480w, ${image.src} 1440w" sizes="(max-width:700px) 95vw, 540px" alt="${escapeHtml(image.alt)}" loading="lazy"><button type="button" class="expand-photo" aria-label="Enlarge ${escapeHtml(image.caption)}"></button><figcaption><span>0${index + 1}</span>${escapeHtml(image.caption)}</figcaption></figure>`).join('')
-const storySlides = media.storyImages.map((image, index) => `<img src="${image.src.replace("-1440","-480")}" srcset="${image.src.replace("-1440","-480")} 480w, ${image.src} 1440w" sizes="(max-width:700px) 95vw, 540px" alt="${escapeHtml(image.alt)}" loading="${index ? 'lazy' : 'eager'}" aria-roledescription="slide" aria-label="${index + 1} of ${media.storyImages.length}">`).join('')
+const galleryMarkup = media.prenupImages.map((image, index) => `<figure class="gallery-card gallery-card-${index + 1}"><img src="${image.src.replace("-1440","-480")}" srcset="${image.src.replace("-1440","-480")} 480w, ${image.src.replace("-1440","-960")} 960w, ${image.src} 1440w" sizes="(max-width:700px) min(95vw, 480px), 540px" alt="${escapeHtml(image.alt)}" loading="lazy"><button type="button" class="expand-photo" aria-label="Enlarge ${escapeHtml(image.caption)}"></button><figcaption><span>0${index + 1}</span>${escapeHtml(image.caption)}</figcaption></figure>`).join('')
+const storySlides = media.storyImages.map((image, index) => `<img src="${image.src.replace("-1440","-480")}" srcset="${image.src.replace("-1440","-480")} 480w, ${image.src.replace("-1440","-960")} 960w, ${image.src} 1440w" sizes="(max-width:700px) min(95vw, 480px), 540px" alt="${escapeHtml(image.alt)}" loading="${index ? 'lazy' : 'eager'}" aria-roledescription="slide" aria-label="${index + 1} of ${media.storyImages.length}">`).join('')
 const storyDots = media.storyImages.map((_, index) => `<button class="story-dot" type="button" data-slide="${index}" aria-label="Show photo ${index + 1}"${index ? '' : ' aria-current="true"'}></button>`).join('')
 const petalShapes = '<span></span>'.repeat(10)
 const timelineMarkup = timeline.map((item) => `<li><time>${escapeHtml(item.time)}</time><span class="timeline-dot" aria-hidden="true"></span><h4>${escapeHtml(item.title)}</h4><p>${escapeHtml(item.note)}</p></li>`).join('')
@@ -110,7 +110,7 @@ app.innerHTML = `
 
       <section class="faq-section section-grid" aria-labelledby="faq-title"><span class="line-bloom line-bl tone-clay" aria-hidden="true"></span><div class="section-intro"><p class="eyebrow">Good to know</p><h3 id="faq-title">A few<br><em>little answers.</em></h3><div class="gift-card"><img class="bloom gift-bloom" src="/assets/floral-anemone.svg" alt=""><h4>A note on gifts</h4><p>${escapeHtml(giftNote)}</p></div></div><div class="faq-list">${faqMarkup}</div></section>
 
-      <section class="rsvp-section section-grid" id="rsvp"><span class="line-bloom line-bl tone-gold" aria-hidden="true"></span><div class="rsvp-heading"><img class="bloom rsvp-spray" src="/assets/floral-garland.svg" alt=""><p class="eyebrow">Your seat is waiting</p><h3>Will we see<br><em>you there?</em></h3><p class="rsvp-deadline">${escapeHtml(rsvp.deadline)}<br><a href="${escapeHtml(rsvp.contactHref)}">${escapeHtml(rsvp.contactLabel)}</a></p><figure class="rsvp-photo"><img src="${media.rsvpPhoto.src}" alt="${escapeHtml(media.rsvpPhoto.alt)}" loading="lazy"></figure></div><form class="rsvp-form" id="rsvp-form" novalidate><label class="field wide"><span>Your name <b>*</b></span><input name="name" required autocomplete="name" placeholder="First and last name"></label><fieldset class="attendance-field"><legend>Will you be joining us? <b>*</b></legend><label><input type="radio" name="attendance" value="joyfully_accept" required><span>Accept</span></label><label><input type="radio" name="attendance" value="regretfully_decline"><span>Decline</span></label></fieldset><label class="field guest-count"><span>Number attending</span><select name="guests"><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option></select></label><label class="field wide"><span>A note for the couple</span><textarea name="message" rows="3" placeholder="Leave us a little love..."></textarea></label><button class="submit-button wide" type="submit">Check RSVP <span>↗</span></button><p class="preview-note wide">Preview only · Responses are not sent or saved.</p><p class="form-status wide" id="form-status" role="status"></p></form></section>
+      <section class="rsvp-section section-grid" id="rsvp"><span class="line-bloom line-bl tone-gold" aria-hidden="true"></span><div class="rsvp-heading"><img class="bloom rsvp-spray" src="/assets/floral-garland.svg" alt=""><p class="eyebrow">Your seat is waiting</p><h3>Will we see<br><em>you there?</em></h3><p class="rsvp-deadline">${escapeHtml(rsvp.deadline)}<br><a href="${escapeHtml(rsvp.contactHref)}">${escapeHtml(rsvp.contactLabel)}</a></p><figure class="rsvp-photo"><img src="${media.rsvpPhoto.src}" srcset="${media.rsvpPhoto.src.replace("-1440","-480")} 480w, ${media.rsvpPhoto.src.replace("-1440","-960")} 960w" sizes="min(82vw, 320px)" alt="${escapeHtml(media.rsvpPhoto.alt)}" loading="lazy"></figure></div><form class="rsvp-form" id="rsvp-form" novalidate><label class="field wide"><span>Your name <b>*</b></span><input name="name" required autocomplete="name" placeholder="First and last name"></label><fieldset class="attendance-field"><legend>Will you be joining us? <b>*</b></legend><label><input type="radio" name="attendance" value="joyfully_accept" required><span>Accept</span></label><label><input type="radio" name="attendance" value="regretfully_decline"><span>Decline</span></label></fieldset><label class="field guest-count"><span>Number attending</span><select name="guests"><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option></select></label><label class="field wide"><span>A note for the couple</span><textarea name="message" rows="3" placeholder="Leave us a little love..."></textarea></label><button class="submit-button wide" type="submit">Check RSVP <span>↗</span></button><p class="preview-note wide">Preview only · Responses are not sent or saved.</p><p class="form-status wide" id="form-status" role="status"></p></form></section>
 
       <dialog class="photo-viewer" aria-label="Wedding photos">
         <button type="button" class="close-viewer" aria-label="Close photo">×</button>
@@ -408,15 +408,37 @@ storyDotButtons.forEach((dot, index) => dot.addEventListener('click', () => show
 // Auto-advance, paused while the guest is hovering, touching or focused inside the carousel.
 const storyCarousel = document.querySelector<HTMLElement>('#story-carousel')!
 let storyTimer = 0
-const startStoryAutoplay = () => { window.clearInterval(storyTimer); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) storyTimer = window.setInterval(() => showSlide(currentSlide() + 1), 5000) }
+let storyVisible = false
+const startStoryAutoplay = () => { window.clearInterval(storyTimer); if (storyVisible && !matchMedia('(prefers-reduced-motion: reduce)').matches) storyTimer = window.setInterval(() => showSlide(currentSlide() + 1), 5000) }
 const stopStoryAutoplay = () => window.clearInterval(storyTimer)
 storyCarousel.addEventListener('pointerenter', stopStoryAutoplay)
 storyCarousel.addEventListener('pointerleave', startStoryAutoplay)
 storyCarousel.addEventListener('focusin', stopStoryAutoplay)
 storyCarousel.addEventListener('focusout', startStoryAutoplay)
-startStoryAutoplay()
+new IntersectionObserver(([entry]) => {
+  storyVisible = entry.isIntersecting
+  if (storyVisible) startStoryAutoplay()
+  else stopStoryAutoplay()
+}).observe(storyCarousel)
+
+// Decode the selected responsive source just ahead of the guest’s scroll.
+const nearbyPhotos = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue
+    nearbyPhotos.unobserve(entry.target)
+    entry.target.querySelectorAll('img').forEach(image => {
+      image.decoding = 'async'
+      image.loading = 'eager'
+      void image.decode().catch(() => {})
+    })
+  }
+}, { rootMargin: '100% 0px' })
+document.querySelectorAll('.gallery-card, .story-photo, .interlude, .rsvp-photo').forEach(section => nearbyPhotos.observe(section))
 storyTrack.addEventListener('keydown', (keyEvent) => { if (keyEvent.key === 'ArrowLeft' || keyEvent.key === 'ArrowRight') { keyEvent.preventDefault(); showSlide(currentSlide() + (keyEvent.key === 'ArrowRight' ? 1 : -1)) } })
-storyTrack.addEventListener('scroll', () => storyDotButtons.forEach((dot, index) => dot.toggleAttribute('aria-current', index === currentSlide())), { passive: true })
+storyTrack.addEventListener('scroll', () => {
+  const active = currentSlide()
+  storyDotButtons.forEach((dot, index) => dot.toggleAttribute('aria-current', index === active))
+}, { passive: true })
 
 const audio = document.querySelector<HTMLAudioElement>('#background-audio')!
 const musicButton = document.querySelector<HTMLButtonElement>('#music-button')!
