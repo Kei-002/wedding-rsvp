@@ -18,7 +18,7 @@ a { color: inherit; }
 .micro-label { position: absolute; top: 8%; margin: 0; }
 .envelope-stage { width: min(420px, 72vw); aspect-ratio: 1.32; position: relative; margin: 2rem 0 3.5rem; animation: envelope-float 6.5s ease-in-out infinite; }
 .envelope-shadow { position: absolute; width: 78%; height: 14%; left: 11%; bottom: 0; border-radius: 50%; background: rgba(68, 43, 29, .24); filter: blur(16px); animation: envelope-shadow-breathe 6.5s ease-in-out infinite; }
-.envelope-back, .show-lining .envelope-flap { background: repeating-linear-gradient(45deg, rgba(227, 195, 156, .16) 0 1px, transparent 1px 14px), repeating-linear-gradient(-45deg, rgba(227, 195, 156, .16) 0 1px, transparent 1px 14px), #5e1f2d; }
+.envelope-back, .show-lining .envelope-flap, .hero-stage::before { background: repeating-linear-gradient(45deg, rgba(227, 195, 156, .16) 0 1px, transparent 1px 14px), repeating-linear-gradient(-45deg, rgba(227, 195, 156, .16) 0 1px, transparent 1px 14px), #5e1f2d; }
 .envelope-back { position: absolute; inset: 0; box-shadow: 0 24px 45px rgba(75, 45, 31, .25), inset 0 0 0 1px rgba(242, 232, 216, .18); }
 .envelope { appearance: none; border: 0; padding: 0; cursor: pointer; position: absolute; inset: 0; background: transparent; transform: rotate(-4deg); transition: transform .6s ease, box-shadow .6s ease; }
 .envelope:hover, .envelope:focus-visible { transform: rotate(-1deg) translateY(-8px); box-shadow: 0 32px 55px rgba(75, 45, 31, .3), 0 0 0 10px rgba(125, 47, 63, .08); }

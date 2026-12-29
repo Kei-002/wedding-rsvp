@@ -1,0 +1,74 @@
+.keepsakes { background:#f7efe3 url('/assets/floral-bud.svg') center 25px / 84px auto no-repeat; text-align:center; padding:100px 0 44px; overflow:clip; color:var(--clay) }
+.keepsakes h3 { margin:0; font: 42px var(--display) }
+.keepsakes em {font-family:var(--script)}
+.album-stage {position:relative;display:flow-root}
+.spread.departing {position:absolute;inset:0;pointer-events:none}
+.spread[data-layout="1"] button:nth-child(odd) {translate:0 -7%}
+.spread[data-layout="1"] button:nth-child(even) {translate:-3% 6%}
+.spread[data-layout="2"] button:nth-child(3n+1) {translate:4% 5%}
+.spread[data-layout="2"] button:nth-child(3n) {translate:-5% -6%}
+.spread[data-layout="3"] button:nth-child(odd) {translate:0 5%}
+.spread[data-layout="3"] button:nth-child(even) {translate:4% -5%}
+.spread {
+  position:relative; width:min(94%, 560px); aspect-ratio:1/1.16;
+  margin:32px auto 34px; isolation:isolate; container-type:inline-size;
+}
+.spread button {
+  position:absolute; left:var(--x); top:var(--y); rotate:var(--tilt,var(--angle));
+  width:35%; aspect-ratio: .83; padding:1.55% 1.55% 0; border:0;
+  display:grid; grid-template-rows: 82% 18%; background:#fffdf6;
+  box-shadow:0 1px 2px #48231740, 1px 5px 12px #48231730;
+  color:#552b30; cursor:zoom-in; touch-action:pan-y pinch-zoom; user-select:none;
+}
+.spread button[hidden]{display:none}
+.spread img {width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 40%;pointer-events:none}
+.spread span {align-self:center;font: 4.3cqw/1 var(--script)}
+.spread button:nth-child(1){--x:3%;--y:5%;--angle:-13deg}
+.spread button:nth-child(2){--x:33%;--y:1%;--angle:5deg}
+.spread button:nth-child(3){--x:63%;--y:6%;--angle:14deg}
+.spread button:nth-child(4){--x:1%;--y:35%;--angle:8deg}
+.spread button:nth-child(5){--x:32%;--y:32%;--angle:-7deg;z-index:2}
+.spread button:nth-child(6){--x:64%;--y:37%;--angle:4deg}
+.spread button:nth-child(7){--x:4%;--y:62%;--angle:-9deg}
+.spread button:nth-child(8){--x:34%;--y:65%;--angle:10deg;z-index:1}
+.spread button:nth-child(9){--x:63%;--y:61%;--angle:-12deg}
+@media(min-width:760px){
+  .spread { width:min(92%,1040px); aspect-ratio:1.85; margin-block:52px }
+  .spread button {width:21%;padding:1% 1% 0}
+  .spread span {font-size:2.5cqw}
+  .spread button:nth-child(1){left:1%;top:8%}
+  .spread button:nth-child(2){left:20%;top:1%}
+  .spread button:nth-child(3){left:39%;top:9%}
+  .spread button:nth-child(4){left:59%;top:0%;rotate:var(--tilt,-8deg)}
+  .spread button:nth-child(5){left:78%;top:10%;rotate:var(--tilt,11deg);z-index:auto}
+  .spread button:nth-child(6){left:11%;top:48%}
+  .spread button:nth-child(7){left:30%;top:53%}
+  .spread button:nth-child(8){left:50%;top:46%}
+  .spread button:nth-child(9){left:70%;top:51%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .spread button {transition:scale .24s}
+}
+@media(hover:hover){
+  .spread button:hover {z-index:4;scale:1.08;rotate:0deg}
+}
+.spread button:focus-visible {z-index:5;outline:3px solid var(--clay)}
+.stack-nav {display:flex;align-items:center;justify-content:center;gap:22px;font:14px var(--mono)}
+.stack-nav button{border:1px solid currentColor;background:transparent;color:inherit;font-size:20px;border-radius:50%;width:46px;height:46px;cursor:pointer}
+.keepsakes p:last-child{font:13px var(--sans)}
+.location-section .location-map { min-width:0;width:100%;max-width:100%;aspect-ratio:auto;background:#f6efdf;border:1px solid #c9aa81;border-radius:50% 50% 8px 8px / 68px 68px 8px 8px;padding:68px 5px 5px }
+.location-map .location-frame {height:clamp(290px,42vw,450px);border-radius:4px}
+.location-map .location-frame::after{display:none}
+.location-section .location-bloom {top:0;left:50%;translate:-50% 0;width:88px;bottom:auto}
+@media(min-width:701px){.location-section.section-grid {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:700px){.location-section .location-map{margin-bottom:1.5rem}.gallery-card-3 img{object-position:50% 38%}}
+.hero-photo img,.rsvp-photo img,.story-track img{object-position:center 38%}
+.interlude .interlude-image{object-position:46% 65%}
+@media(max-width:759px){.spread[data-layout="3"] button:nth-child(8){z-index:3;translate:0 1%}}
+.spread[data-layout="4"] button:nth-child(3n+2){translate:-2% 4%}
+.spread[data-layout="4"] button:nth-child(3n){translate:-3% -4%}
+.spread img[src$="/album-6-480.webp"] {object-position:50% 78%}
+.spread img[src$="/album-13-480.webp"] {object-position:50% 95%}
+.spread[data-layout="4"] button:nth-child(9) {z-index:3;translate:0 4%}
+.spread span {font-size:3.4cqw;white-space:nowrap}
+@media(min-width:760px){.spread span{font-size:2cqw}}

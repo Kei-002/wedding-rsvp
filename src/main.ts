@@ -1,3 +1,5 @@
+import { setupMap } from './map'
+import { albumMarkup, photos, setupAlbum } from './album'
 import cluster from './assets/floral-cluster.svg?raw'
 import meadow from './assets/floral-meadow.svg?raw'
 import goldRose from './assets/foil-sprig.svg?raw'
@@ -23,8 +25,8 @@ const escapeHtml = (value: string) =>
 const initials = `${escapeHtml(couple.firstName.charAt(0))}<span>&</span>${escapeHtml(couple.secondName.charAt(0))}`
 document.title = `${couple.firstName} & ${couple.secondName} | Wedding Invitation`
 
-const galleryMarkup = media.prenupImages.map((image, index) => `<figure class="gallery-card gallery-card-${index + 1}"><img src="${image.src}" alt="${escapeHtml(image.alt)}" loading="lazy"><button type="button" class="expand-photo" aria-label="Enlarge ${escapeHtml(image.caption)}"></button><figcaption><span>0${index + 1}</span>${escapeHtml(image.caption)}</figcaption></figure>`).join('')
-const storySlides = media.storyImages.map((image, index) => `<img src="${image.src}" alt="${escapeHtml(image.alt)}" loading="${index ? 'lazy' : 'eager'}" aria-roledescription="slide" aria-label="${index + 1} of ${media.storyImages.length}">`).join('')
+const galleryMarkup = media.prenupImages.map((image, index) => `<figure class="gallery-card gallery-card-${index + 1}"><img src="${image.src.replace("-1440","-480")}" srcset="${image.src.replace("-1440","-480")} 480w, ${image.src} 1440w" sizes="(max-width:700px) 95vw, 540px" alt="${escapeHtml(image.alt)}" loading="lazy"><button type="button" class="expand-photo" aria-label="Enlarge ${escapeHtml(image.caption)}"></button><figcaption><span>0${index + 1}</span>${escapeHtml(image.caption)}</figcaption></figure>`).join('')
+const storySlides = media.storyImages.map((image, index) => `<img src="${image.src.replace("-1440","-480")}" srcset="${image.src.replace("-1440","-480")} 480w, ${image.src} 1440w" sizes="(max-width:700px) 95vw, 540px" alt="${escapeHtml(image.alt)}" loading="${index ? 'lazy' : 'eager'}" aria-roledescription="slide" aria-label="${index + 1} of ${media.storyImages.length}">`).join('')
 const storyDots = media.storyImages.map((_, index) => `<button class="story-dot" type="button" data-slide="${index}" aria-label="Show photo ${index + 1}"${index ? '' : ' aria-current="true"'}></button>`).join('')
 const petalShapes = '<span></span>'.repeat(10)
 const timelineMarkup = timeline.map((item) => `<li><time>${escapeHtml(item.time)}</time><span class="timeline-dot" aria-hidden="true"></span><h4>${escapeHtml(item.title)}</h4><p>${escapeHtml(item.note)}</p></li>`).join('')
@@ -65,7 +67,7 @@ app.innerHTML = `
           <img class="hero-floral hero-floral-left" src="/assets/floral-corner.svg" alt="">
           <img class="hero-floral hero-floral-right" src="/assets/floral-corner.svg" alt="">
           <img class="bloom arch-bloom-top" src="/assets/floral-cluster.svg" alt="">
-          ${media.heroPhotos.map((photo, index) => `<button type="button" class="hero-photo hero-photo-${index + 1}" aria-label="View photo ${index + 1} of ${media.heroPhotos.length}"><img src="${photo.src}" alt="${escapeHtml(photo.alt)}"></button>`).join('')}
+          ${media.heroPhotos.map((photo, index) => `<button type="button" class="hero-photo hero-photo-${index + 1}" aria-label="View photo ${index + 1} of ${media.heroPhotos.length}"><img src="${photo.src.replace("-1440","-480")}" srcset="${photo.src.replace("-1440","-480")} 480w, ${photo.src} 1440w" sizes="150px" alt="${escapeHtml(photo.alt)}"></button>`).join('')}
           <p class="print-hint">Tap a photo to enlarge</p>
           <div class="hero-arch">
             <p class="arch-side">Together with our families</p>
@@ -91,11 +93,18 @@ app.innerHTML = `
 
       <section class="gallery-section" aria-labelledby="gallery-title"><img class="floral-sprig floral-sprig-top" src="/assets/floral-sprig.svg" alt=""><div class="gallery-heading"><p class="eyebrow">A few frames</p><h3 id="gallery-title">The two of us,<br><em>in between moments.</em></h3></div><div class="gallery-grid">${galleryMarkup}</div><img class="bloom corner-br" src="/assets/floral-cluster-soft.svg" alt=""></section>
 
+      ${albumMarkup}
       <section class="entourage-section" aria-labelledby="entourage-title"><span class="line-bloom line-tl tone-clay" aria-hidden="true"></span><span class="line-bloom line-tr tone-clay" aria-hidden="true"></span><div class="section-heading"><img class="bloom heading-bloom heading-bloom-left" src="/assets/floral-bud.svg" alt=""><img class="bloom heading-bloom heading-bloom-right" src="/assets/floral-anemone.svg" alt=""><p class="eyebrow">Standing beside us</p><h3 id="entourage-title">The people<br><em>who shaped us.</em></h3></div>${entourageMarkup}</section>
 
       <section class="interlude" aria-label="A favorite photo of the couple"><img class="interlude-image" src="${media.interlude.src}" alt="${escapeHtml(media.interlude.alt)}" loading="lazy"><blockquote class="interlude-quote"><p>${escapeHtml(media.interlude.quote)}</p><cite>${escapeHtml(media.interlude.cite)}</cite></blockquote></section>
 
-      <section class="attire-section section-grid" aria-labelledby="attire-title"><span class="line-bloom line-bl tone-clay line-accent" aria-hidden="true"></span><div class="section-intro"><p class="eyebrow">Attire guide</p><h3 id="attire-title">${escapeHtml(event.dressCode)},<br><em>in our colors.</em></h3><p class="attire-note">${escapeHtml(attire.note)}</p></div><div class="attire-body"><ul class="palette" aria-label="Our wedding palette">${paletteMarkup}</ul><div class="attire-cards"><img class="bloom card-bloom" src="/assets/floral-bud.svg" alt="">${attireCards}</div><p class="attire-avoid"><b>Kindly avoid</b>${escapeHtml(attire.avoid)}</p></div></section>
+      <section class="attire-section section-grid" aria-labelledby="attire-title"><span class="line-bloom line-bl tone-clay line-accent" aria-hidden="true"></span><div class="section-intro"><p class="eyebrow">Attire guide</p><h3 id="attire-title">${escapeHtml(event.dressCode)},<br><em>in our colors.</em></h3><p class="attire-note">${escapeHtml(attire.note)}</p></div><div class="attire-body"><ul class="palette" aria-label="Our wedding palette">${paletteMarkup}</ul><div class="attire-cards"><img class="bloom card-bloom" src="/assets/floral-bud.svg" alt="">${attireCards}</div><button type="button" class="outfit-trigger" aria-haspopup="dialog">View outfit ideas</button>
+<dialog class="outfits" aria-labelledby="outfit-title">
+  <header><h4 id="outfit-title">Garden formal</h4><button type="button" aria-label="Close outfit ideas">×</button></header>
+  <img loading="lazy" src="/outfits.webp" width="1254" height="1254" alt="Burgundy gown, dusty rose midi dress and mauve jumpsuit above a champagne Barong Tagalog with dark trousers, a sand suit and a burgundy suit.">
+  <p>For the lawn, try block heels, flats or loafers.</p>
+</dialog>
+<p class="attire-avoid"><b>Kindly avoid</b>${escapeHtml(attire.avoid)}</p></div></section>
 
       <section class="location-section section-grid" aria-labelledby="location-title"><span class="line-bloom line-tr tone-clay line-accent" aria-hidden="true"></span><div class="location-map"><div class="location-frame"><iframe src="${mapEmbedUrl}" title="Map showing ${escapeHtml(event.venue)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div><img class="bloom location-bloom" src="/assets/floral-posy-soft.svg" alt=""></div><div class="location-copy"><p class="eyebrow">Location guide</p><h3 id="location-title">Finding your<br><em>way to us.</em></h3><p class="location-venue">${escapeHtml(event.venue)}</p><p class="location-address">${escapeHtml(event.address)}, ${escapeHtml(event.city)}</p><p class="location-note">${escapeHtml(event.directions)}</p><a class="text-button" href="${directionsUrl}" target="_blank" rel="noreferrer"><span class="button-icon">↗</span> Get directions</a></div></section>
 
@@ -105,7 +114,7 @@ app.innerHTML = `
 
       <dialog class="photo-viewer" aria-label="Wedding photos">
         <button type="button" class="close-viewer" aria-label="Close photo">×</button>
-        <img alt="">
+        <figure class="viewer-print"><img alt=""><figcaption></figcaption></figure>
         <div class="viewer-controls">
           <button type="button" aria-label="Previous wedding photo">←</button>
           <span aria-live="polite"></span>
@@ -121,6 +130,8 @@ app.innerHTML = `
 
 animateFlowers()
 
+setupMap(document.querySelector<HTMLIFrameElement>('.location-frame iframe')!, event.coordinates, event.venue)
+
 const welcome = document.querySelector<HTMLElement>('#welcome')!
 const invitationPage = document.querySelector<HTMLElement>('#invitation')!
 const openButton = document.querySelector<HTMLButtonElement>('#open-invitation')!
@@ -129,9 +140,44 @@ const viewer = document.querySelector<HTMLDialogElement>('.photo-viewer')!
 const enlarged = viewer.querySelector('img')!
 let album = media.heroPhotos
 let photoIndex = 0
+const viewerPrint = viewer.querySelector<HTMLElement>('.viewer-print')!
+const updateStack = setupAlbum((index, card) => {
+  const origin = card.getBoundingClientRect()
+  album = photos
+  showPrint(index)
+  viewer.showModal()
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const dx = origin.left + origin.width / 2 - innerWidth / 2
+    const dy = origin.top + origin.height / 2 - innerHeight / 2
+    viewerPrint.animate([
+      { transform: `translate(${dx}px,${dy}px) rotate(${getComputedStyle(card).rotate}) scale(.36)`, opacity: .45 },
+      { transform: 'rotate(1deg) scale(1.015)', offset: .78, opacity: 1 },
+      { transform: 'none' }
+    ], { duration: 430, easing: 'cubic-bezier(.22,.72,.24,1)' })
+  }
+})
+viewer.addEventListener('close', () => { if (album === photos) updateStack(photoIndex) })
 function showPrint(index: number) {
+  const direction = Math.sign(index - photoIndex)
+  const sliding = viewer.open && album === photos && direction && !matchMedia('(prefers-reduced-motion: reduce)').matches
   photoIndex = (index + album.length) % album.length
   const photo = album[photoIndex]
+  if (album === photos) {
+    const angle = [-1, 1.6, -2, .8, -1.5, 2][photoIndex % 6]
+    viewerPrint.style.transform = `rotate(${angle}deg)`
+    if (sliding) {
+      viewerPrint.getAnimations().forEach(animation => animation.cancel())
+      viewerPrint.animate([
+        { transform: `translateX(${direction * 72}%) rotate(${direction * 9}deg)`, opacity: 0 },
+        { transform: `translateX(${-direction * 2}%) rotate(${angle - direction}deg)`, opacity: 1, offset: .75 },
+        { transform: viewerPrint.style.transform }
+      ], { duration: 390, easing: 'cubic-bezier(.22,.7,.3,1)' })
+    }
+  } else {
+    viewerPrint.style.transform = ''
+  }
+  viewer.classList.toggle('polaroid-view', album === photos)
+  viewerPrint.querySelector('figcaption')!.textContent = album === photos ? photos[photoIndex].caption : ''
   enlarged.src = photo.src
   enlarged.alt = photo.alt
   viewer.querySelector('span')!.textContent = (photoIndex + 1) + ' / ' + album.length
@@ -181,12 +227,29 @@ function releasePrints() {
   })
 }
 
+// OwlStorm, Page Turn (1), CC0. https://freesound.org/people/OwlStorm/sounds/151220/
+const paper = document.createElement('audio')
+paper.src = '/envelope.mp3'
+document.body.append(paper)
+paper.preload = 'auto'
+
+const outfits = document.querySelector<HTMLDialogElement>('.outfits')!
+document.querySelector<HTMLButtonElement>('.outfit-trigger')!.onclick = () => outfits.showModal()
+outfits.querySelector('button')!.onclick = () => outfits.close()
+outfits.onclick = event => {
+  if (event.target === outfits) outfits.close()
+}
+
 const openInvitation = async () => {
   if (welcome.classList.contains('is-opening')) return
   window.scrollTo({ top: 0, behavior: 'instant' })
   welcome.classList.add('is-opening')
   playMusic()
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!reduced) {
+    paper.volume = .55
+    void paper.play().catch(() => {})
+  }
   // Keep the viewport width unchanged while the envelope is opening.
   const blockScroll = (event: Event) => event.preventDefault()
   const blockKeys = (event: KeyboardEvent) => {
@@ -252,6 +315,12 @@ const openInvitation = async () => {
       for (const part of openButton.querySelectorAll('.envelope-back,.envelope-flap-wrap,.envelope-botanical')) {
         part.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 370, delay: 55, fill: 'forwards' })
       }
+      // Reuse the tap-authorized player for a longer, lower paper slide.
+      paper.currentTime = 0
+      paper.preservesPitch = false
+      paper.playbackRate = .68
+      paper.volume = .34
+      void paper.play().catch(() => {})
       await insert.animate([
         { transform: tucked },
         { transform: 'translate(calc(-50% + ' + centerShift + 'px), ' + (target.top - box.top) + 'px) scale(1)' }
@@ -268,6 +337,21 @@ const openInvitation = async () => {
     welcome.querySelector('.card-sleeve')?.remove()
     invitationPage.setAttribute('aria-hidden', 'false')
     welcome.hidden = true
+    const cue = document.createElement('button')
+    cue.type = 'button'
+    cue.className = 'scroll-cue'
+    cue.textContent = 'Scroll to explore'
+    document.body.append(cue)
+    function dismissCue() {
+      window.removeEventListener('scroll', dismissCue)
+      cue.classList.add('dismissed')
+      window.setTimeout(() => cue.remove(), 280)
+    }
+    cue.onclick = () => {
+      dismissCue()
+      document.querySelector('.countdown')?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' })
+    }
+    window.addEventListener('scroll', dismissCue, { passive: true })
     document.querySelector<HTMLElement>('#top')?.focus({ preventScroll: true })
   }
 }
