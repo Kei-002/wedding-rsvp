@@ -456,7 +456,16 @@ const updateCountdown = () => { const seconds = Math.max(0, Math.floor((weddingT
 updateCountdown()
 window.setInterval(updateCountdown, 1000)
 
+import { connect } from './reply'
 const form = document.querySelector<HTMLFormElement>('#rsvp-form')!
+if(location.hash.startsWith('#invite=')){
+  const token=location.hash.slice(8)
+  void connect(form,token)
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach(link=>link.addEventListener('click',e=>{
+    const target=document.getElementById(link.hash.slice(1))
+    if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth'})}
+  }))
+}else{
 const status = form.querySelector<HTMLElement>('#form-status')!
 const guests = form.querySelector<HTMLSelectElement>('select')!
 const guestCount = form.querySelector<HTMLElement>('.guest-count')!
@@ -476,6 +485,7 @@ form.addEventListener('submit', e => {
   status.textContent = 'Required fields complete. This preview has not sent your RSVP.'
 })
 
+}
 // Keep the floating player outside the input area on small screens.
 const rsvpSection = document.querySelector<HTMLElement>('#rsvp')!
 new IntersectionObserver(([entry]) => {

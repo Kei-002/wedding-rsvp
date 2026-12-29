@@ -1,4 +1,5 @@
 import {save,link,list} from './guests.mjs'
+import {reply} from './rsvp.mjs'
 import {identity,check} from './auth.mjs'
 import {scope} from './db.mjs'
 import {shell,client} from './admin.mjs'
@@ -21,6 +22,8 @@ export async function handle(req,env,authenticate=identity){
      try{body=JSON.parse(raw)}catch{check(false)}
      check(body&&typeof body==='object'&&!('event' in body))
    }
+   if(post&&path==='/api/invite')return json(await reply(env,body,'guest',true))
+   if(post&&path==='/api/rsvp')return json(await reply(env,body))
    const actor=await authenticate(req,env)
    check(actor,403)
    const member=await q('SELECT role,title FROM members JOIN events ON events.id=members.event WHERE event=? AND email=?',actor).first()
@@ -30,6 +33,7 @@ export async function handle(req,env,authenticate=identity){
      if(path==='/admin/app.js')return send('('+client.toString()+')()','text/javascript')
      if(path==='/admin/data')return json({...member,...await list(env)})
    }else{
+     if(path==='/admin/override')return json(await reply(env,body,actor))
      if(path==='/admin/save')return json(await save(env,body,actor))
      if(path==='/admin/link')return json(await link(env,body,actor))
    }

@@ -32,6 +32,14 @@ export function client(){
  }
  const read=el=>Object.fromEntries(new FormData(el))
  const editor=()=>data.role==='editor'
+ function review(h){
+   const history=data.history.filter(r=>r.house===h.id)
+   const log=history.map(r=>'<p>'+esc(new Date(r.created*1000).toLocaleString())+' · '+esc(r.actor)+'<br>'+JSON.parse(r.snapshot).map(g=>esc(g.name)+' '+esc(g.answer)).join(', ')+'<br>'+esc(r.note)+'</p>').join('')
+   return '<details><summary>History & notes ('+history.length+')</summary>'+log+'</details>'+
+    (editor()&&!h.archived?'<form data-override="'+h.id+'"><div class=row>'+roster(h).filter(g=>!g.archived).map(g=>
+     '<label>'+esc(g.name)+'<select required name="'+g.id+'"><option value="">Choose</option>'+['accepted','declined'].map(a=>'<option '+(a===g.answer?'selected':'')+'>'+a+'</option>').join('')+'</select></label>').join('')+
+     input('note','Note visible to guests',history[0]?.note)+'<button>Override RSVP</button></div></form>':'')
+ }
  function directory(){
    section.innerHTML='<h2>'+page+'</h2><div class=row>'+input('search','Find a name, group or email')+'<label>Attendance<select name=answer><option value="">All</option><option>accepted</option><option>declined</option><option>pending</option></select></label><label>Households<select name=visibility><option value="0">Active</option><option value="1">Archived</option></select></label></div>'+
     (editor()&&page==='Guests'?'<article><details><summary>Add household</summary>'+edit({})+'</details></article>':'')+'<div id=results></div>'
@@ -42,7 +50,7 @@ export function client(){
        (!value('answer')||roster(h).some(g=>!g.archived&&g.answer===value('answer')))).map(h=>
          '<article><strong>'+esc(h.label)+'</strong> · '+esc(h.category)+' · '+esc(h.email)+'<p>'+roster(h).map(g=>esc(g.name)+' — '+(g.archived?'archived':g.answer)).join('<br>')+'</p>'+
          (editor()&&page==='Guests'?'<details><summary>Edit household</summary>'+edit(h)+'</details>'+(!h.archived?'<button data-link="'+h.id+'">'+(h.linked?'Replace':'Create')+' & copy invitation link</button>':''):'')+
-         '</article>').join('')||'<p>No matching households.</p>'
+         (page==='RSVPs'?review(h):'')+'</article>').join('')||'<p>No matching households.</p>'
    }
    section.querySelectorAll('[name=search],[name=visibility],[name=answer]').forEach(el=>el.oninput=render)
    render()
@@ -65,6 +73,12 @@ export function client(){
  section.onsubmit=e=>{
    e.preventDefault()
    const f=e.target,id=f.dataset.save
+   if(f.dataset.override)return run(async()=>{
+     const {id,version}=data.houses.find(h=>h.id===f.dataset.override)
+     const {note,...fields}=read(f)
+     await api('override',{id,version,note,answers:Object.entries(fields).map(([id,answer])=>({id,answer}))})
+     message.textContent='Response saved.'
+   })
    const guests=[...f.querySelectorAll('fieldset')].map(el=>({id:el.dataset.id,companion:+el.dataset.plus,...Object.fromEntries([...el.querySelectorAll('[name]')].map(i=>[i.name,i.value]))}))
    run(async()=>{
      await api('save',{...read(f),id,version:data.houses.find(h=>h.id===id)?.version,guests})
