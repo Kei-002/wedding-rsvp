@@ -482,5 +482,13 @@ new IntersectionObserver(([entry]) => {
   musicButton.classList.toggle('by-rsvp', entry.isIntersecting)
 }).observe(rsvpSection)
 
-const revealObserver = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); revealObserver.unobserve(entry.target) } }), { threshold: 0.15 })
+const revealObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue
+    entry.target.classList.add('is-visible')
+    revealObserver.unobserve(entry.target)
+  }
+}, matchMedia('(max-width: 760px), (pointer: coarse)').matches
+  ? { rootMargin: '0px 0px 64px 0px' }
+  : { threshold: .15 })
 document.querySelectorAll('.section-intro, .section-heading, .interlude-quote, .detail-list, .timeline li, .story-photo, .story-copy, .gallery-heading, .gallery-card, .entourage-row, .attire-body, .location-map, .location-copy, .faq-list, .rsvp-heading, .rsvp-form').forEach((element) => { element.classList.add('reveal'); revealObserver.observe(element) })

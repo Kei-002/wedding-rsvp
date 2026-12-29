@@ -27,11 +27,15 @@ function prepareDrawing(source: string) {
 export function animateFlowers() {
   const frames = new Set<HTMLElement>()
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const compact = matchMedia('(max-width: 760px), (pointer: coarse)')
   const nearby = new IntersectionObserver(entries => {
     for (const entry of entries) {
       const frame = entry.target as HTMLElement
       if (entry.isIntersecting) frames.add(frame)
-      else frames.delete(frame)
+      else {
+        frames.delete(frame)
+        frame.style.setProperty('--progress', motion.matches || entry.boundingClientRect.bottom <= 0 ? '1' : '0')
+      }
     }
     schedule()
   }, { rootMargin: '150px 0px' })
@@ -46,7 +50,9 @@ export function animateFlowers() {
       const { top, height } = rect
       const travel = Math.min((innerHeight + height) * .43, Math.max(1, innerHeight - top + remaining))
       const progress = motion.matches ? 1 : Math.min(1, Math.max(0, (innerHeight - top) / travel))
-      const value = progress.toFixed(3)
+      // Each change repaints every stroke in this flower. Bound the number of
+      // distinct paints on phones while retaining reversible scroll progress.
+      const value = compact.matches ? String(Math.round(progress * 32) / 32) : progress.toFixed(3)
       if (frame.style.getPropertyValue('--progress') !== value) {
         frame.style.setProperty('--progress', value)
       }

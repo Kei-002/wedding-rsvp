@@ -177,3 +177,16 @@ html:has(.outfits[open]) {overflow:hidden}
   clip-path: polygon(0 60%, 50% 0, 100% 60%, 100% 100%, 0 100%);
   pointer-events: none;
 }
+
+@media (max-width: 760px) {
+  /* Keep fades, scroll drawing and movement while reducing mobile paint effects. */
+  .invitation section:not(.hero) :is(img, iframe, .story-arrow, .location-frame, .gallery-card, .rsvp-photo, .palette span, .timeline-dot, .faq-icon, .button-icon, .stack-nav button, .story-dot, .location-map, .gift-card) {
+    filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .story-arrow { background: #45182499; }
+  .timeline-dot { rotate: 45deg; outline: 1px solid #e3c39c80; outline-offset: 4px; }
+  .palette span { border: 3px solid #fff9ef; outline: 1px solid #aa77654d; }
+}
