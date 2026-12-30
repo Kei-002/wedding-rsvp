@@ -128,7 +128,32 @@ section>.row label:first-child{flex-basis:100%}
 }
 @media(max-width:375px){nav svg{display:none}.house .avatar{display:none}.house{grid-template-columns:1fr auto 12px}}
 :focus-visible{outline:3px solid #b95675;outline-offset:2px}
-select{appearance:auto}
+/* Use the native picker and keyboard handling, including on touch devices. */
+select,.paging select,.modalBody [data-override] select{
+ appearance:none;cursor:pointer;color:#432d33;min-height:44px;
+ border:1px solid #dfd2d2;border-radius:11px;padding-right:38px;
+ background:linear-gradient(45deg,transparent 49%,#8a344d 50% 72%,transparent 73%) right 20px center/6px 6px no-repeat,
+            linear-gradient(-45deg,transparent 49%,#8a344d 50% 72%,transparent 73%) right 15px center/6px 6px no-repeat white;
+ transition:border-color .15s,box-shadow .15s
+}
+select:hover,.modalBody [data-override] select:hover{border-color:#bc8292}
+select:focus-visible,.modalBody [data-override] select:focus-visible{border-color:#88314b;box-shadow:0 0 0 3px #f7dfe5;outline:2px solid transparent}
+@supports (appearance:base-select){
+ select,.paging select,.modalBody [data-override] select,select::picker(select){appearance:base-select}
+ select,.paging select,.modalBody [data-override] select{display:flex;align-items:center;background:white;padding-right:14px;gap:10px;overflow:hidden;white-space:nowrap}
+ select::picker-icon{content:"";flex:none;width:8px;height:8px;margin:0 3px 4px auto;border:solid #89384e;border-width:0 2px 2px 0;transform:rotate(45deg)}
+ select:open::picker-icon{transform:rotate(225deg);margin:4px 3px 0 auto}
+ select:open{border-color:#9a485e;box-shadow:0 0 0 3px #f7dfe5}
+ select::picker(select){margin-block:6px;padding:5px;background:white;border:1px solid #eadcdd;border-radius:14px;box-shadow:0 12px 30px #49202e20;max-height:min(340px,48dvh);overscroll-behavior:contain;max-width:94vw}
+ select option{display:flex;align-items:center;padding:10px 12px;min-height:41px;gap:10px;white-space:normal;overflow-wrap:anywhere;color:#473138;font:14px/1.4 system-ui;border-radius:9px;cursor:pointer}
+ select[name=answer],select[name=answer] option,[data-override] select,[data-override] select option{text-transform:capitalize}
+ select option:checked{background:#f9e9eb;color:#812d47;font-weight:600}
+ select option::checkmark{order:1;margin-left:auto;color:#882d48}
+ select option:hover,select option:focus-visible{background:#f7efed;color:#70283d}
+ select option:focus-visible{outline:2px solid #b95675;outline-offset:-2px}
+ select option[data-new]{color:#88314b;font-weight:600;border-top:1px solid #f1e4e3;margin-top:4px;border-radius:0 0 9px 9px;text-transform:none}
+}
+@media(forced-colors:active){select,.paging select,.modalBody [data-override] select{appearance:auto;background:Canvas;color:CanvasText}}
 .person strong,.house>span{min-width:0}
 @media(max-width:375px){.hero{background-size:30% auto}.stats a{font-size:12px;padding:12px 8px}section>.row label{flex-basis:125px}}
 .new{margin-bottom:16px}
