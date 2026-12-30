@@ -72,11 +72,11 @@ app.innerHTML = `
           <div class="letter-sprays" aria-hidden="true">
             <img src="/assets/floral-meadow.svg" alt="">
             <img src="/assets/floral-spray.svg" alt="">
-            <img src="/assets/profile-cup.svg" alt="">
-            <img src="/assets/profile-bells.svg" alt="">
+            <img src="/assets/floral-cluster-soft.svg" alt="">
+            <img src="/assets/floral-posy.svg" alt="">
             <img src="/assets/floral-sprig.svg" alt="">
-            <img src="/assets/profile-rose.svg" alt="">
-          <img src="/assets/profile-bud.svg" alt=""></div>
+            <img src="/assets/floral-bud.svg" alt="">
+          </div>
           <div class="hero-arch">
             <p class="arch-side">Together with our families</p>
             <span class="arch-monogram" aria-hidden="true">${initials}</span>
@@ -88,10 +88,10 @@ app.innerHTML = `
           <span class="pocket-sprig" aria-hidden="true"></span>
           <div class="letter-sprays pocket-flowers" aria-hidden="true">
             <img src="/assets/floral-cluster.svg" alt="">
-            <img src="/assets/floral-sprig.svg" alt="">
+            <img src="/assets/floral-posy-soft.svg" alt="">
             <img src="/assets/floral-anemone.svg" alt="">
-            <img src="/assets/profile-bells.svg" alt="">
-            <img src="/assets/profile-cup.svg" alt="">
+            <img src="/assets/floral-sprig.svg" alt="">
+            <img src="/assets/floral-bud.svg" alt="">
           </div>
           <img class="bloom arch-bloom-pocket" src="/assets/floral-posy.svg" alt="">
           <img class="bloom arch-bloom-bottom" src="/assets/floral-meadow.svg" alt="">
@@ -355,12 +355,22 @@ const openInvitation = async () => {
       // Place a temporary copy behind the moving paper in viewport coordinates.
       const sprays = invitationPage.querySelector<HTMLElement>('.letter-sprays')!.cloneNode(true) as HTMLElement
       sprays.style.cssText = 'position:fixed;left:' + target.left + 'px;top:' + target.top + 'px;width:' + target.width + 'px;height:' + target.height + 'px;z-index:0'
+      // Only the transient layers need individually animated flower heads.
+      function unfoldHeads(layer: HTMLElement, artwork: string, prefix: string) {
+        const group = document.createElement('span')
+        group.className = 'opening-stems'
+        // Scope local SVG references separately from the closed envelope.
+        group.innerHTML = artwork.replace(/(id="|href="#|url\(#)/g, '$1' + prefix)
+        layer.firstElementChild!.replaceWith(group)
+      }
+      unfoldHeads(sprays, meadow, 'rear-')
       welcome.prepend(sprays)
       await lift.finished
       sprays.classList.add('unfold')
       const flowers = invitationPage.querySelector<HTMLElement>('.pocket-flowers')!.cloneNode(true) as HTMLElement
       flowers.style.cssText = sprays.style.cssText
       flowers.style.zIndex = '8'
+      unfoldHeads(flowers, cluster, 'front-')
       welcome.append(flowers)
       flowers.classList.add('unfold')
       const motion = { duration: 940, easing: 'cubic-bezier(.42,0,.18,1)', fill: 'forwards' as const }
