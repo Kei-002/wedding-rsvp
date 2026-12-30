@@ -2,6 +2,11 @@ import { setupMap } from './map'
 import { albumMarkup, photos, setupAlbum } from './album'
 import cluster from './assets/floral-cluster.svg?raw'
 import meadow from './assets/floral-meadow.svg?raw'
+
+// Keep the envelope foliage and timing, using its layered rosettes at each stem tip.
+const invitationMeadow = meadow.replaceAll('#meadow-poppy"', '#meadow-rose"')
+  .replaceAll('#meadow-silk"', '#meadow-cream"')
+const meadowImage = 'data:image/svg+xml,' + encodeURIComponent(invitationMeadow)
 import goldRose from './assets/foil-sprig.svg?raw'
 import './style.css'
 import './prints.css'
@@ -70,7 +75,7 @@ app.innerHTML = `
           ${media.heroPhotos.map((photo, index) => `<button type="button" class="hero-photo hero-photo-${index + 1}" aria-label="View photo ${index + 1} of ${media.heroPhotos.length}"><img src="${photo.src.replace("-1440","-480")}" srcset="${photo.src.replace("-1440","-480")} 480w, ${photo.src} 1440w" sizes="150px" alt="${escapeHtml(photo.alt)}"></button>`).join('')}
           <p class="print-hint">Tap a photo to enlarge</p>
           <div class="letter-sprays" aria-hidden="true">
-            <img src="/assets/floral-meadow.svg" alt="">
+            <img src="${meadowImage}" alt="">
             <img src="/assets/floral-spray.svg" alt="">
             <img src="/assets/floral-cluster-soft.svg" alt="">
             <img src="/assets/floral-posy.svg" alt="">
@@ -89,12 +94,12 @@ app.innerHTML = `
           <div class="letter-sprays pocket-flowers" aria-hidden="true">
             <img src="/assets/floral-cluster.svg" alt="">
             <img src="/assets/floral-posy-soft.svg" alt="">
-            <img src="/assets/floral-anemone.svg" alt="">
+            <img src="/assets/floral-posy.svg" alt="">
             <img src="/assets/floral-sprig.svg" alt="">
             <img src="/assets/floral-bud.svg" alt="">
           </div>
           <img class="bloom arch-bloom-pocket" src="/assets/floral-posy.svg" alt="">
-          <img class="bloom arch-bloom-bottom" src="/assets/floral-meadow.svg" alt="">
+          <img class="bloom arch-bloom-bottom" src="${meadowImage}" alt="">
         </div>
       </header>
 
@@ -363,7 +368,7 @@ const openInvitation = async () => {
         group.innerHTML = artwork.replace(/(id="|href="#|url\(#)/g, '$1' + prefix)
         layer.firstElementChild!.replaceWith(group)
       }
-      unfoldHeads(sprays, meadow, 'rear-')
+      unfoldHeads(sprays, invitationMeadow, 'rear-')
       welcome.prepend(sprays)
       await lift.finished
       sprays.classList.add('unfold')
