@@ -72,11 +72,11 @@ app.innerHTML = `
           <div class="letter-sprays" aria-hidden="true">
             <img src="/assets/floral-meadow.svg" alt="">
             <img src="/assets/floral-spray.svg" alt="">
-            <img src="/assets/floral-cluster-soft.svg" alt="">
-            <img src="/assets/floral-posy.svg" alt="">
+            <img src="/assets/profile-cup.svg" alt="">
+            <img src="/assets/profile-bells.svg" alt="">
             <img src="/assets/floral-sprig.svg" alt="">
-            <img src="/assets/floral-bud.svg" alt="">
-          </div>
+            <img src="/assets/profile-rose.svg" alt="">
+          <img src="/assets/profile-bud.svg" alt=""></div>
           <div class="hero-arch">
             <p class="arch-side">Together with our families</p>
             <span class="arch-monogram" aria-hidden="true">${initials}</span>
@@ -88,11 +88,11 @@ app.innerHTML = `
           <span class="pocket-sprig" aria-hidden="true"></span>
           <div class="letter-sprays pocket-flowers" aria-hidden="true">
             <img src="/assets/floral-cluster.svg" alt="">
-            <img src="/assets/floral-posy-soft.svg" alt="">
+            <img src="/assets/profile-rose.svg" alt="">
             <img src="/assets/floral-anemone.svg" alt="">
-            <img src="/assets/floral-sprig.svg" alt="">
-            <img src="/assets/floral-bud.svg" alt="">
-          </div>
+            <img src="/assets/profile-bells.svg" alt="">
+            <img src="/assets/profile-cup.svg" alt="">
+          <img src="/assets/profile-bud.svg" alt=""></div>
           <img class="bloom arch-bloom-pocket" src="/assets/floral-posy.svg" alt="">
           <img class="bloom arch-bloom-bottom" src="/assets/floral-meadow.svg" alt="">
         </div>

@@ -222,3 +222,12 @@ html:has(.outfits[open]) {overflow:hidden}
 @media(max-width:350px){
   .pocket-flowers img:nth-child(2){--left:81%;--top:58%}
 }
+.letter-sprays img:nth-child(3){--size:24%;--left:-4%;--top:20%;--lean:-7deg}
+.letter-sprays img:nth-child(4){--size:27%;--left:67%;--top:2%;--lean:7deg}
+.letter-sprays img:nth-child(6){--size:25%;--left:54%;--top:-9%;--lean:13deg}
+.letter-sprays img:nth-child(7){--size:19%;--left:42%;--top:-10%;--lean:-12deg;--wait:355ms}
+.pocket-flowers img:nth-child(2){--size:23%;--left:78%;--top:61%;--lean:12deg}
+.pocket-flowers img:nth-child(3){--size:27%;--left:13%;--top:72%;--lean:18deg}
+.pocket-flowers img:nth-child(4){--size:17%;--left:-10%;--top:45%;--lean:-5deg}
+.pocket-flowers img:nth-child(5){--size:21%;--left:55%;--top:70%;--lean:15deg}
+.pocket-flowers img:nth-child(6){--size:16%;--left:20%;--top:65%;--lean:-20deg;--wait:690ms}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 160">
+ <defs>
+  <linearGradient id="wine" x2=".8" y2="1"><stop stop-color="#f4b39c"/><stop offset=".46" stop-color="#b64e60"/><stop offset="1" stop-color="#69243b"/></linearGradient>
+  <linearGradient id="silk" x2=".35" y2="1"><stop stop-color="#fff6dd"/><stop offset=".55" stop-color="#efbdab"/><stop offset="1" stop-color="#b86267"/></linearGradient>
+ </defs>
+ <path d="M51 158Q38 123 50 59M47 123Q61 92 79 85M47 108L22 77" fill="none" stroke="#746d43" stroke-width="2"/>
+ <path fill="#707247" d="M47 111Q8 101 12 65Q40 70 47 111M45 133Q47 90 94 78Q83 119 45 133M48 151Q39 126 7 122Q16 143 48 151"/>
+ <path fill="#a4a071" d="M12 65Q28 96 47 111Q15 100 12 65M94 78Q74 106 45 133Q83 117 94 78M7 122L48 151Q32 128 7 122"/>
+ <path fill="url(#wine)" d="M50 72Q22 46 49 4Q79 31 50 72"/><path fill="#f5b5aa" d="M49 4Q29 45 53 57Q46 33 49 4"/><path fill="#848256" d="M50 74Q31 55 30 31L53 64L70 27Q69 58 50 74"/>
+ <path fill="#6b6c42" d="M50 77Q28 65 26 53L49 67L71 55Q66 69 50 77"/>
+</svg>
+
