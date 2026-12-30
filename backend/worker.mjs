@@ -1,7 +1,7 @@
 import {guestCsv} from './csv.mjs'
 import {bulk} from './bulk.mjs'
 import {campaign,tick,webhook} from './mail.mjs'
-import {save,link,list} from './guests.mjs'
+import {save,list} from './guests.mjs'
 import {reply,findGuest} from './rsvp.mjs'
 import {identity,check} from './auth.mjs'
 import {scope} from './db.mjs'
@@ -27,8 +27,7 @@ export async function handle(req,env,authenticate=identity){
      check(body&&typeof body==='object'&&!('event' in body))
    }
    if(post&&path==='/api/find')return json(await findGuest(env,body,req.headers.get('cf-connecting-ip')))
-   if(post&&path==='/api/invite')return json(await reply(env,body,'guest',true))
-   if(post&&path==='/api/rsvp')return json(await reply(env,body))
+   if(path.startsWith('/api/'))check(false,404)
    const actor=await authenticate(req,env)
    check(actor,403)
    const member=await q('SELECT role,title FROM members JOIN events ON events.id=members.event WHERE event=? AND email=?',actor).first()
@@ -46,7 +45,6 @@ export async function handle(req,env,authenticate=identity){
      }
      if(path==='/admin/override')return json(await reply(env,body,actor))
      if(path==='/admin/save')return json(await save(env,body,actor))
-     if(path==='/admin/link')return json(await link(env,body,actor))
    }
    check(false,404)
  }catch(e){

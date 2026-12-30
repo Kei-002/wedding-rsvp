@@ -15,7 +15,7 @@ export async function campaign(env,b,actor){
  AND EXISTS(SELECT 1 FROM solo WHERE event=h.event AND house=h.id AND (?='Invitation' OR answer='pending'))
  LIMIT 91`,b.template).all()
  check(rows.results.length<=90)
- await env.DB.batch([...rows.results.map(h=>enqueue(env,h,b.template,b.request,'Please respond using your private invitation link shared separately.')),audit(actor,b.template,b.request)])
+ await env.DB.batch([...rows.results.map(h=>enqueue(env,h,b.template,b.request,'Please respond using your shared wedding invitation and enter your full name.')),audit(actor,b.template,b.request)])
  return {ok:true}
 }
 

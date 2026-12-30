@@ -209,11 +209,54 @@ section:has(.new) {position:relative}
 .sample b{color:#7c3447}
 .guest-tools input[type=file]{width:min(100%,370px)}
 #message:not(:empty){margin-bottom:14px}
+.guestTable{width:100%;border-collapse:collapse;background:white;table-layout:fixed;font-size:14px}
+.guestTable caption{position:absolute;clip-path:inset(100%)}
+.guestTable td,.guestTable th{text-align:left;overflow-wrap:anywhere;padding:14px 9px;border-bottom:1px solid #eee7e5}
+.guestTable th{background:#f4ebe8;color:#653341;font-size:13px}
+.guestTable th:first-child:has(+th:nth-child(2):nth-last-child(5)){width:44px}
+.guestTable th:nth-last-child(5){width:23%}
+.guestTable th:nth-last-child(4){width:17%}
+.guestTable th:nth-last-child(3){width:17%}
+.guestTable th:last-child{width:100px}
+.guestTable button,.paging button{margin:0;padding:8px;color:#83334b;background:transparent;font-size:14px}
+.guestTable th button{padding:5px 0;color:inherit;font-size:13px}
+.guestTable .options button,.paging button{border:1px solid #e5d6d7;background:#fff}
+.guestTable button:hover,.paging button:hover{background:#fae3e6}
+.guestTable .inside button{background:#803049;color:white}
+.guestTable .inside{padding:14px}
+.guestTable [hidden],.guestTable tr[hidden]{display:none}
+.guestTable .guestRow:has(:checked),.guestTable .guestRow:hover{background:#fff6f5}
+.guestTable .email{color:#736362}
+#results .guestTable [data-pick]{margin:0;vertical-align:middle}
+.guestTable .pick{text-align:center}
+.paging{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:16px 0}
+.paging span{margin-right:auto}
+.paging label{display:flex;flex:none;align-items:center}
+.paging select{padding:8px}
+.paging button:disabled{opacity:.5;cursor:default}
+@media(max-width:760px){
+.guestTable,.guestTable tbody{display:block}
+.guestTable thead tr{display:flex;justify-content:space-around;background:#f4ebe8}
+.guestTable thead th:empty,.guestTable thead th:last-child{display:none}
+.guestTable thead tr th:nth-child(n){width:auto;padding:5px 2px}
+.guestTable tr.guestRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:12px;border-bottom:1px solid #efe6e4}
+.guestTable .guestRow td{padding:0;border:0}
+.guestTable .pick{grid-row:1/4;grid-column:1}
+.guestTable .identity,.guestTable .category,.guestTable .email{grid-column:2}
+.guestTable .category,.guestTable .email{font-size:12px}
+.guestTable .answer{grid-row:1;grid-column:3}
+.guestTable .options{grid-row:2/4;grid-column:3;text-align:right}
+.guestTable .inside{padding:4px}
+.guestTable tr:not(.guestRow),.guestTable tr:not(.guestRow) td{display:block}
+.guestTable tr[hidden]{display:none}
+.paging{font-size:13px;gap:5px}
+.paging button{padding:8px 5px}
+}
 </style><header><h1><span>♡</span> Wedding desk</h1><nav></nav></header><main><div role=status id=message></div><div class=top></div><section></section></main>
 <script type=module src="/admin/app.js"></script></html>`
 export function client(guestCsv){
  const csv=guestCsv()
- const pages=['Dashboard','Guests','RSVPs','Email']
+ const pages=['Dashboard','Guests','Email']
  const section=document.querySelector('section'), message=document.querySelector('#message')
  const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
  let data,page
@@ -222,7 +265,7 @@ export function client(guestCsv){
    if(!res.ok)throw Error(res.status===413?'File is too large. Split it into smaller files.':res.status===409&&path==='bulk'?'The list changed or a duplicate was found. Refresh and review the selection.':res.status===409?'Changed elsewhere. Refresh before editing.':'Request rejected. Check fields and permissions.')
    return res.json()
  }
- const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M16 21v-2a6 6 0 0 0-12 0v2 M10 3a4 4 0 1 0 .01 0 M16 4q6 4 0 8 M18 15q4 1 4 6','M5 4h14v17H5z M9 3h6v4H9z M8 13l3 3 5-6','M2 5h20v14H2z M2 6l10 8 10-8']
+ const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M16 21v-2a6 6 0 0 0-12 0v2 M10 3a4 4 0 1 0 .01 0 M16 4q6 4 0 8 M18 15q4 1 4 6','M2 5h20v14H2z M2 6l10 8 10-8']
  const badge=a=>'<span class="badge '+esc(a)+'">'+esc(a)+'</span>'
  function dashboard(){
    const active=new Set(data.houses.filter(h=>!h.archived).map(h=>h.id))
@@ -234,19 +277,26 @@ export function client(guestCsv){
    section.innerHTML='<div class=hero><small>RSVP PROGRESS</small><h3>'+replies+' of '+guests.length+' guests replied</h3>'+
      '<progress aria-label="Replies" value="'+replies+'" max="'+(guests.length||1)+'"></progress><strong>'+percent+'%</strong></div>'+
      '<div class=stats>'+['Total guests','Attending','Awaiting reply','Declined'].map((label,i)=>
-       '<a href="'+(i?'#RSVPs':'#Guests')+'" data-filter="'+(['','accepted','pending','declined'][i])+'"><span>'+label+'</span><b>'+[guests.length,...counts][i]+'</b></a>').join('')+'</div>'+
-     '<article><div class=between><h3>Awaiting reply</h3><a href="#RSVPs" data-filter="pending">View all →</a></div>'+
-     (waiting.slice(0,6).map(g=>'<a class=person href="#RSVPs" data-person="'+esc(g.name)+'"><span class=avatar>'+initials(g.name)+'</span><strong>'+esc(g.name)+'</strong><span class=group>'+esc(data.houses.find(h=>h.id===g.house)?.category)+'</span>'+badge('pending')+'</a>').join('')||
+       '<a href="'+(i?'#Guests':'#Guests')+'" data-filter="'+(['','accepted','pending','declined'][i])+'"><span>'+label+'</span><b>'+[guests.length,...counts][i]+'</b></a>').join('')+'</div>'+
+     '<article><div class=between><h3>Awaiting reply</h3><a href="#Guests" data-filter="pending">View all →</a></div>'+
+     (waiting.slice(0,6).map(g=>'<a class=person href="#Guests" data-person="'+esc(g.name)+'"><span class=avatar>'+initials(g.name)+'</span><strong>'+esc(g.name)+'</strong><span class=group>'+esc(data.houses.find(h=>h.id===g.house)?.category)+'</span>'+badge('pending')+'</a>').join('')||
      (guests.length?'<p>Everyone has replied.</p>':'<p>Add a guest to start tracking replies.</p>'))+'</article>'
  }
  const initials=name=>esc(name.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase())
  let search=''
- function guestCard(h){
-   const guest=roster(h)[0]
-   return '<article><details><summary class=house><span class=avatar>'+initials(h.label)+'</span><span><strong>'+esc(h.label)+'</strong><em>'+esc(h.category||'Guest')+'</em></span><span class=contact>'+esc(h.email)+'</span>'+
-     badge(h.archived?'archived':guest.answer)+'<span class=arrow>›</span></summary>'+
-     '<div class=inside><p>'+esc(h.email)+'</p>'+
-     (editor()?'<details><summary>Edit guest</summary>'+edit(h)+'</details>'+(!h.archived?'<button data-link="'+h.id+'">'+(h.linked?'Replace':'Create')+' & copy link & code</button>':''):'')+'</div></details></article>'
+ function guestTable(list,people,manage,selected,sort,ascending){
+   const headings=[['label','Name'],['category','Category'],['answer','RSVP'],['email','Email']]
+   const head=headings.map(([key,label])=>'<th scope=col aria-sort="'+(sort===key?(ascending?'ascending':'descending'):'none')+'"><button data-sort="'+key+'">'+label+(sort===key?(ascending?' ↑':' ↓'):' ↕')+'</button></th>').join('')
+   const count=manage?6:5
+   const rows=list.map(h=>{
+     const g=people.get(h.id)
+     const pick=manage?'<td class=pick><input type=checkbox data-pick="'+esc(h.id)+'" aria-label="Select '+esc(h.label)+'" '+(selected.has(h.id)?'checked':'')+'></td>':''
+     return '<tr class=guestRow>'+pick+'<td class=identity><strong>'+esc(h.label)+'</strong></td><td class=category>'+esc(h.category||'—')+'</td><td class=answer>'+badge(g.answer)+'</td><td class=email>'+esc(h.email||'—')+'</td>'+
+       '<td class=options><button data-open="'+esc(h.id)+'" aria-expanded="false" aria-controls="entry-'+esc(h.id)+'">'+(manage?'Manage':'Details')+'</button></td></tr>'+
+       '<tr hidden id="entry-'+esc(h.id)+'"><td colspan="'+count+'"><div class=inside>'+
+       (manage?'<details><summary>Edit guest</summary>'+edit(h)+'</details>':'')+review(h)+'</div></td></tr>'
+   }).join('')
+   return '<table class=guestTable><caption>Invited guests and attendance</caption><thead><tr>'+(manage?'<th scope=col aria-label="Selection"></th>':'')+head+'<th scope=col>Actions</th></tr></thead><tbody>'+rows+'</tbody></table>'
  }
  let filter=''
  const roster=h=>data.guests.filter(g=>g.house===h.id)
@@ -254,7 +304,7 @@ export function client(guestCsv){
  const archive=v=>'<label>Visibility<select name="archived"><option value="">Active</option><option value="1" '+(v?'selected':'')+'>Archived</option></select></label>'
  function edit(h){
    const guest=roster(h)[0]
-   return '<form data-save="'+esc(h.id)+'"><div class=row>'+input('name','Full name',h.label)+input('email','Contact email',h.email,'email')+input('category','Category',h.category)+input('diet','Dietary notes',guest?.diet)+archive(h.archived)+'</div><button>Save guest</button><p>Saving revokes the previous link and code.</p></form>'
+   return '<form data-save="'+esc(h.id)+'"><div class=row>'+input('name','Full name',h.label)+input('email','Contact email',h.email,'email')+input('category','Category',h.category)+input('diet','Dietary notes',guest?.diet)+archive(h.archived)+'</div><button>Save guest</button><p>Use the guest’s full name as printed on the invitation.</p></form>'
  }
  const read=el=>Object.fromEntries(new FormData(el))
  const editor=()=>data.role==='editor'
@@ -265,13 +315,6 @@ export function client(guestCsv){
     (editor()&&!h.archived?'<form data-override="'+h.id+'"><div class=row>'+roster(h).filter(g=>!g.archived).map(g=>
      '<label>'+esc(g.name)+'<select required name="'+g.id+'"><option value="">Choose</option>'+['accepted','declined'].map(a=>'<option '+(a===g.answer?'selected':'')+'>'+a+'</option>').join('')+'</select></label>').join('')+
      input('note','Admin note',history[0]?.note)+'<button>Override RSVP</button></div></form>':'')
- }
- function response(h){
-   const status=h.archived?'archived':roster(h)[0].answer
-   const notes=data.history.filter(r=>r.house===h.id).length
-   return '<article><details><summary class=house><span class=avatar>'+initials(h.label)+'</span><span><strong>'+esc(h.label)+'</strong><em>'+esc(h.category||'Guest')+'</em></span>'+
-     '<span class=contact>'+ (notes?notes+(notes===1?' entry':' entries'):'No history')+'</span>'+badge(status)+'<span class=arrow>›</span></summary>'+
-     '<div class=inside><p>'+esc(h.email)+'</p>'+review(h)+'</div></details></article>'
  }
  function mailbox(){
    const names=new Map(data.houses.map(h=>[h.id,h.label]))
@@ -300,13 +343,13 @@ export function client(guestCsv){
    render()
  }
  function directory(){
-   section.innerHTML='<div class=row>'+input('search','Find a name, category or email')+'<label>Attendance<select name=answer><option value="">All</option><option>accepted</option><option>declined</option><option>pending</option></select></label><label>Guests<select name=visibility><option value="0">Active</option><option value="1">Archived</option></select></label></div>'+
-    (editor()&&page==='Guests'?'<details class=new><summary>Add guest</summary>'+edit({})+'</details>':'')+'<div id=results></div>'
+   section.innerHTML='<div class=row>'+input('search','Find a name, category or email')+'<label>Category<select name=categoryFilter><option value="">All categories</option>'+[...new Set(data.houses.map(h=>h.category).filter(Boolean))].sort().map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'</select></label><label>RSVP<select name=answer><option value="">All</option><option>accepted</option><option>declined</option><option>pending</option></select></label><label>Guests<select name=visibility><option value="0">Active</option><option value="1">Archived</option></select></label></div>'+
+    (editor()?'<details class=new><summary>Add guest</summary>'+edit({})+'</details>':'')+'<div id=results></div>'
    section.querySelector('[name=answer]').value=filter
    section.querySelector('[name=search]').value=search
    search=''
    filter=''
-   const manage=page==='Guests'&&editor()
+   const manage=editor()
    let visible=[]
    const selected=new Set()
    const tools=document.createElement('div')
@@ -353,10 +396,8 @@ export function client(guestCsv){
      const boxes=()=>section.querySelectorAll('[data-pick]')
      const choose=checked=>{
        selected.clear()
-       boxes().forEach(box=>{
-         box.checked=checked
-         if(checked)selected.add(box.dataset.pick)
-       })
+       if(checked)visible.forEach(h=>selected.add(h.id))
+       boxes().forEach(box=>{box.checked=checked})
        updateSelection()
      }
      control('all').onchange=e=>choose(e.target.checked)
@@ -449,34 +490,65 @@ export function client(guestCsv){
      }
      control('archive').onclick=()=>{
        const action=archived()?'restore':'archive'
-       if(confirm((archived()?'Restore ':'Archive ')+selected.size+' guests? Replies are preserved. Previous invitation links and codes will no longer work.'))perform(action,targets())
+       if(confirm((archived()?'Restore ':'Archive ')+selected.size+' guests? Replies are preserved. Archived guests cannot respond until restored.'))perform(action,targets())
      }
    }
    if(manage)wireTools()
+   let current=1,sort='label',ascending=true
+   const pager=document.createElement('div')
+   pager.className='paging'
+   pager.innerHTML='<span role=status></span><label>Rows <select aria-label="Rows per page"><option>10</option><option>25</option><option>50</option></select></label><button data-prev>Previous</button><button data-next>Next</button>'
+   const results=section.querySelector('#results')
+   results.after(pager)
+   const size=pager.querySelector('select')
+   const prev=pager.querySelector('[data-prev]')
+   const next=pager.querySelector('[data-next]')
+   const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'})
+   function draw(){
+     const start=(current-1)*Number(size.value)
+     const slice=visible.slice(start,start+Number(size.value))
+     pager.querySelector('span').textContent=visible.length?(start+1)+'–'+(start+slice.length)+' of '+visible.length:'0 guests'
+     prev.disabled=current===1
+     next.disabled=start+slice.length>=visible.length
+     results.innerHTML=slice.length?guestTable(slice,people,manage,selected,sort,ascending):'<p>No matching guests.</p>'
+     results.querySelectorAll('[data-sort]').forEach(button=>button.onclick=()=>{
+       ascending=button.dataset.sort!==sort||!ascending
+       sort=button.dataset.sort
+       current=1
+       order()
+       results.querySelector('[data-sort='+sort+']').focus()
+     })
+     results.querySelectorAll('[data-open]').forEach(button=>button.onclick=()=>{
+       const row=document.getElementById(button.getAttribute('aria-controls'))
+       row.hidden=!row.hidden
+       button.setAttribute('aria-expanded',String(!row.hidden))
+       button.textContent=row.hidden?(manage?'Manage':'Details'):'Close'
+     })
+     results.querySelectorAll('[data-pick]').forEach(box=>box.onchange=()=>{
+       if(box.checked)selected.add(box.dataset.pick)
+       else selected.delete(box.dataset.pick)
+       updateSelection()
+     })
+     if(manage)updateSelection()
+   }
+   function order(){
+     const key=h=>sort==='answer'?people.get(h.id).answer:h[sort]
+     visible.sort((a,b)=>(ascending?1:-1)*collator.compare(key(a),key(b))||collator.compare(a.label,b.label))
+     draw()
+   }
+   prev.onclick=()=>{current--;draw()}
+   next.onclick=()=>{current++;draw()}
+   size.onchange=()=>{current=1;draw()}
    function render(){
+     current=1
      selected.clear()
      visible=data.houses.filter(h=>String(h.archived)===value('visibility')&&
        [h.label,h.email,h.category].join(' ').toLowerCase().includes(value('search').trim().toLowerCase())&&
+       (!value('categoryFilter')||h.category===value('categoryFilter'))&&
        (!value('answer')||people.get(h.id)?.answer===value('answer')))
-     const results=section.querySelector('#results')
-     results.innerHTML=visible.map(page==='Guests'?guestCard:response).join('')||'<p>No matching guests.</p>'
-     if(!manage)return
-     results.querySelectorAll('article').forEach((article,i)=>{
-       const h=visible[i]
-       const box=document.createElement('input')
-       box.type='checkbox'
-       box.dataset.pick=h.id
-       box.setAttribute('aria-label','Select '+h.label)
-       box.onchange=()=>{
-         if(box.checked)selected.add(h.id)
-         else selected.delete(h.id)
-         updateSelection()
-       }
-       article.prepend(box)
-     })
-     updateSelection()
+     order()
    }
-   section.querySelectorAll('[name=search],[name=visibility],[name=answer]').forEach(el=>el.oninput=render)
+   section.querySelectorAll('[name=search],[name=visibility],[name=answer],[name=categoryFilter]').forEach(el=>el.oninput=render)
    render()
  }
  async function run(fn){
@@ -486,14 +558,7 @@ export function client(guestCsv){
  const actions=e=>{
    if(e.target.closest('[data-person]'))search=e.target.closest('[data-person]').dataset.person
    if(e.target.closest('[data-filter]'))filter=e.target.closest('[data-filter]').dataset.filter
-   const t=e.target
-   if(t.dataset.link)run(async()=>{
-     const {id,version}=data.houses.find(h=>h.id===t.dataset.link)
-     if(data.houses.find(h=>h.id===id).linked&&!confirm('Replace the previous link and code for this guest?'))return
-     const {token,code}=await api('link',{id,version})
-     const url=location.origin+'/#invite='+token+'\nInvitation code: '+code.match(/.{4}/g).join('-')
-     try{await navigator.clipboard.writeText(url);message.textContent='Private link and code copied.'}catch{prompt('Copy the private link and code for this guest',url.replace('\n','  '))}
-   })
+
  }
  section.onsubmit=e=>{
    e.preventDefault()
@@ -510,11 +575,12 @@ export function client(guestCsv){
    })
  }
  async function show(){
+   if(location.hash==='#RSVPs')history.replaceState(null,'',location.pathname+'#Guests')
    page=pages.find(p=>encodeURIComponent(p)===location.hash.slice(1))||pages[0]
-   document.querySelector('nav').innerHTML=pages.map((p,i)=>'<a '+(p===page?'aria-current="page"':'')+' href="#'+encodeURIComponent(p)+'"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"></path></svg>'+p+'</a>').join('')
+   document.querySelector('nav').innerHTML=pages.map((p,i)=>'<a '+(p===page?'aria-current="page"':'')+' href="#'+encodeURIComponent(p)+'"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"></path></svg>'+(p==='Guests'?'Guests &amp; RSVPs':p)+'</a>').join('')
    data=await api('data')
    section.onclick=actions
-   document.querySelector('.top').innerHTML='<h2>'+(page==='Dashboard'?esc(data.title):page==='Guests'?'Guest list':page)+'</h2>'+badge(data.role)
+   document.querySelector('.top').innerHTML='<h2>'+(page==='Dashboard'?esc(data.title):page==='Guests'?'Guests &amp; RSVPs':page)+'</h2>'+badge(data.role)
    document.querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'nearest'})
    if(page==='Email'){
      mailbox()
@@ -525,7 +591,7 @@ export function client(guestCsv){
      }
      return
    }
-   if(page==='Guests'||page==='RSVPs')return directory()
+   if(page==='Guests')return directory()
    dashboard()
  }
  function refresh(){show().catch(()=>message.textContent='Unable to load. Refresh to sign in again.')}

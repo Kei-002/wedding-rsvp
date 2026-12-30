@@ -5,16 +5,11 @@ export function field(s,max=120,required=false){
  return s.trim()
 }
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')
-export async function tokenFor(env,id,nonce){
- check(env.LINK_SECRET?.length>=32,503)
- const key=await crypto.subtle.importKey('raw',bytes(env.LINK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign'])
- return hex(await crypto.subtle.sign('HMAC',key,bytes(JSON.stringify([env.EVENT,id,nonce]))))
-}
 export const digest=async token=>hex(await crypto.subtle.digest('SHA-256',bytes(token)))
 export async function list(env){
  const {q}=scope(env)
  const [houses,guests,history]=await env.DB.batch([
-   q('SELECT h.id,g.name label,h.email,h.category,h.version,h.archived,h.token IS NOT NULL linked FROM households h JOIN solo g ON g.event=h.event AND g.house=h.id WHERE h.event=? ORDER BY g.name'),
+   q('SELECT h.id,g.name label,h.email,h.category,h.version,h.archived FROM households h JOIN solo g ON g.event=h.event AND g.house=h.id WHERE h.event=? ORDER BY g.name'),
    q('SELECT g.* FROM guests g JOIN solo s ON g.event=s.event AND g.id=s.id WHERE g.event=?'),q('SELECT * FROM history WHERE event=? ORDER BY version DESC')])
  return {houses:houses.results,guests:guests.results,history:history.results}
 }
@@ -36,14 +31,4 @@ export async function save(env,b,actor){
  }
  await env.DB.batch([...ops,audit(actor,b.archived?'archive':'save',id)])
  return {id}
-}
-export async function link(env,b,actor){
- const {q,audit,guard}=scope(env)
- const id=field(b.id), nonce=crypto.randomUUID()
- const token=await tokenFor(env,id,nonce)
- const code=crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase()
- check(await q('SELECT id FROM solo WHERE event=? AND house=?',id).first(),409)
- await env.DB.batch([env.DB.prepare('UPDATE households SET token=?,nonce=?,code_hash=?,version=version+1 WHERE event=? AND id=? AND version=? AND archived=0')
-   .bind(await digest(token),nonce,await digest(code),env.EVENT,id,b.version),...guard(),audit(actor,'rotate',id)])
- return {token,code}
 }

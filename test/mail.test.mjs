@@ -7,7 +7,7 @@ import {createHmac} from 'node:crypto'
 import {handle} from '../backend/worker.mjs'
 async function setup(){
  const {env,payload}=await invite()
- const submit=()=>call(env,'api/rsvp',payload,null)
+ const submit=()=>call(env,'api/find',payload,null)
  await submit()
  await submit()
  assert.equal(env.db.prepare('SELECT count(*) n FROM email_jobs').get().n,1)
@@ -16,7 +16,7 @@ async function setup(){
 test('atomic rollback',async()=>{
  const {env,payload}=await invite()
  env.db.exec("CREATE TRIGGER broken BEFORE INSERT ON email_jobs BEGIN SELECT raise(ABORT,'broken'); END")
- assert.equal((await call(env,'api/rsvp',payload,null)).status,500)
+ assert.equal((await call(env,'api/find',payload,null)).status,500)
  assert.equal(env.db.prepare('SELECT count(*) n FROM history').get().n,0)
 })
 test('parallel capture and signed replay',async()=>{

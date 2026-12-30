@@ -3,8 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {resolve,extname} from 'node:path'
 import {handle} from '../backend/worker.mjs'
 import {fixture} from './db.mjs'
-export function local(){
- const env=fixture()
+export function local(env=fixture()){
  env.ASSETS={async fetch(req){
    const path=new URL(req.url).pathname
    const file=resolve('dist','.'+(path==='/'?'/index.html':path))
@@ -15,7 +14,7 @@ export function local(){
  }}
  return createServer(async(req,res)=>{
    const host='127.0.0.1:'+req.socket.localPort
-   if(req.headers.host!==host){res.writeHead(403);res.end();return}
+   if(req.headers.host!==host||req.url.startsWith('//')||!req.url.startsWith('/')||req.headers.origin&&req.headers.origin!=='http://'+host){res.writeHead(403);res.end();return}
    const chunks=[]
    for await(const chunk of req)chunks.push(chunk)
    const request=new Request('http://'+host+req.url,{method:req.method,headers:req.headers,body:chunks.length?Buffer.concat(chunks):undefined})

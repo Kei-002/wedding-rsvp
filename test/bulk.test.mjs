@@ -36,15 +36,15 @@ test('editor only, atomic import, duplicate protection and versioned category ch
  assert.equal(env.db.prepare('SELECT count(*) n FROM households WHERE archived=1').get().n,0)
  assert.equal(env.db.prepare('SELECT count(*) n FROM audit').get().n,4)
 })
-test('archive and restore preserve replies but invalidate credentials',async()=>{
+test('archive and restore preserve replies but keep the guest reply locked',async()=>{
  const {env,payload,id}=await invite()
- await call(env,'api/rsvp',payload,null)
+ await call(env,'api/find',payload,null)
  const post=(action,version)=>call(env,'admin/bulk',{action,rows:[{id,version}]})
- assert.equal((await post('archive',3)).status,200)
+ assert.equal((await post('archive',2)).status,200)
  assert.equal(env.db.prepare('SELECT count(*) n FROM accepted').get().n,0)
- assert.equal((await post('restore',4)).status,200)
+ assert.equal((await post('restore',3)).status,200)
  assert.equal(env.db.prepare('SELECT count(*) n FROM accepted').get().n,1)
- assert.equal((await call(env,'api/invite',{token:payload.token},null)).status,403)
+ assert.equal((await call(env,'api/find',payload,null)).status,412)
 })
 test('500 rows, admin permissions, and stale selections across events',async()=>{
  const env=fixture()

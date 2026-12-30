@@ -3,12 +3,12 @@ import {check} from './auth.mjs'
 import {scope} from './db.mjs'
 import {digest,field} from './guests.mjs'
 
-export async function reply(env,b,actor='guest',preview=false,match=null){
+export async function reply(env,b,actor='guest',match=null){
  const {q,guard,audit}=scope(env)
  const admin=actor!=='guest'
- if(!admin&&!match)check(typeof b.token==='string'&&/^[a-f0-9]{64}$/.test(b.token),403)
+ check(admin||match,403)
  const h=await q(`SELECT h.*,e.deadline,e.title FROM households h JOIN events e ON e.id=h.event
-   WHERE h.event=? AND h.archived=0 AND h.${admin||match?'id':'token'}=?`,match?.house??(admin?field(b.id):await digest(b.token))).first()
+   WHERE h.event=? AND h.archived=0 AND h.id=?`,match?.house??field(b.id)).first()
  check(h,403)
  check(admin||Date.now()<h.deadline*1000,410)
  const guests=(await q('SELECT id,name,answer,companion FROM guests WHERE event=? AND house=? AND archived=0 ORDER BY id',h.id).all()).results
@@ -20,7 +20,7 @@ export async function reply(env,b,actor='guest',preview=false,match=null){
  check(!('others' in b||'member' in b||'guests' in b||'companion' in b||(!admin&&'answers' in b)))
  if(match)check(guest.id===match.id&&h.version===match.version,409)
  const last=await q('SELECT snapshot,note,version FROM history WHERE event=? AND house=? ORDER BY version DESC LIMIT 1',h.id).first()
- if(preview)return {version:h.version,name:guest.name,answer:guest.answer}
+
  check(Number.isSafeInteger(b.version))
  const note=admin?field(b.note,1000):''
  if(!admin)check(guest.answer==='pending',412)
@@ -56,23 +56,23 @@ export async function findGuest(env,b,source){
    ON CONFLICT(event,source) DO UPDATE SET minute=excluded.minute,
      attempts=CASE WHEN minute=excluded.minute THEN attempts+1 ELSE 1 END
    RETURNING attempts`,key,minute).first()
- check(limit.attempts<=30,429)
+ check(limit.attempts<=12,429)
  await q('DELETE FROM lookup_limits WHERE event=? AND minute<?',minute-1).all()
 
  const name=normalize(field(b.name,100,true))
- const code=field(b.code,32).replace(/[ -]/g,'').toUpperCase()
- check(/^[0-9A-F]{12}$/.test(code),404)
- const guest=await q(`SELECT g.name,g.house,g.id,g.answer,e.deadline,h.version
+ // Normalize inside the Worker, never return suggestions or choose a namesake.
+ const rows=await q(`SELECT g.name,g.house,g.id,g.answer,e.deadline,h.version
    FROM solo g JOIN households h ON h.event=g.event AND h.id=g.house
-   JOIN events e ON e.id=g.event
-   WHERE g.event=? AND h.archived=0 AND h.code_hash=?`,await digest(code)).first()
- check(guest&&normalize(guest.name)===name,404)
+   JOIN events e ON e.id=g.event WHERE g.event=? AND h.archived=0`).all()
+ const matches=rows.results.filter(g=>normalize(g.name)===name)
+ check(matches.length===1,404)
+ const guest=matches[0]
  check(Date.now()<guest.deadline*1000,410)
  check(guest.answer==='pending',412)
  check(!('others' in b||'member' in b||'answers' in b))
- if(!('answer' in b))return {name:guest.name,version:guest.version}
+ if(!('answer' in b))return {name:field(b.name,100,true),version:guest.version}
  check(['accepted','declined'].includes(b.answer))
  check(b.version===guest.version,409)
- return reply(env,b,'guest',false,guest)
+ return reply(env,b,'guest',guest)
 }
 
