@@ -69,6 +69,12 @@ app.innerHTML = `
           <img class="bloom arch-bloom-top" src="/assets/floral-cluster.svg" alt="">
           ${media.heroPhotos.map((photo, index) => `<button type="button" class="hero-photo hero-photo-${index + 1}" aria-label="View photo ${index + 1} of ${media.heroPhotos.length}"><img src="${photo.src.replace("-1440","-480")}" srcset="${photo.src.replace("-1440","-480")} 480w, ${photo.src} 1440w" sizes="150px" alt="${escapeHtml(photo.alt)}"></button>`).join('')}
           <p class="print-hint">Tap a photo to enlarge</p>
+          <div class="letter-sprays" aria-hidden="true">
+            <img src="/assets/floral-posy.svg" alt="">
+            <img src="/assets/floral-cluster-soft.svg" alt="">
+            <img src="/assets/floral-spray.svg" alt="">
+            <img src="/assets/floral-posy-soft.svg" alt="">
+          </div>
           <div class="hero-arch">
             <p class="arch-side">Together with our families</p>
             <span class="arch-monogram" aria-hidden="true">${initials}</span>
@@ -337,7 +343,12 @@ const openInvitation = async () => {
         duration: 235, easing: 'steps(1, end)', fill: 'forwards'
       }).finished
       flap.classList.add('show-lining')
+      // Place a temporary copy behind the moving paper in viewport coordinates.
+      const sprays = invitationPage.querySelector<HTMLElement>('.letter-sprays')!.cloneNode(true) as HTMLElement
+      sprays.style.cssText = 'position:fixed;left:' + target.left + 'px;top:' + target.top + 'px;width:' + target.width + 'px;height:' + target.height + 'px;z-index:0'
+      welcome.prepend(sprays)
       await lift.finished
+      sprays.classList.add('unfold')
       const motion = { duration: 940, easing: 'cubic-bezier(.42,0,.18,1)', fill: 'forwards' as const }
       const front = openButton.querySelector('.envelope-front')!
       const centerShift = target.left + target.width / 2 - (box.left + box.width / 2)
@@ -371,6 +382,7 @@ const openInvitation = async () => {
       await welcome.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 190 }).finished
     }
   } finally {
+    welcome.querySelector('.letter-sprays')?.remove()
     lock.abort()
     welcome.querySelector('.card-sleeve')?.remove()
     invitationPage.setAttribute('aria-hidden', 'false')

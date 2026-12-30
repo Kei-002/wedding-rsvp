@@ -190,3 +190,25 @@ html:has(.outfits[open]) {overflow:hidden}
   .timeline-dot { rotate: 45deg; outline: 1px solid #e3c39c80; outline-offset: 4px; }
   .palette span { border: 3px solid #fff9ef; outline: 1px solid #aa77654d; }
 }
+.letter-sprays {position:absolute;inset:0;z-index:-1;pointer-events:none}
+.letter-sprays img {position:absolute;width:47%;transform-origin:50% 95%;opacity:0}
+.letter-sprays img:nth-child(1){left:-13%;top:18%;rotate:-24deg;--wait:90ms}
+.letter-sprays img:nth-child(2){right:-14%;top:12%;rotate:18deg;--wait:170ms}
+.letter-sprays img:nth-child(3){left:-16%;top:39%;rotate:-32deg;--wait:300ms}
+.letter-sprays img:nth-child(4){right:-15%;top:36%;rotate:27deg;--wait:380ms}
+.letter-sprays.unfold img,.is-open .letter-sprays img {opacity:1}
+.letter-sprays.unfold img {animation:unfold-spray 720ms cubic-bezier(.2,.72,.25,1) var(--wait) both}
+@keyframes unfold-spray {
+  from {opacity:0;transform:translateY(25%) scale(.15) rotate(-15deg)}
+  72% {opacity:1;transform:scale(1.04) rotate(2deg)}
+  to {opacity:1;transform:none}
+}
+@media(max-width:760px){
+  .invitation .hero-arch,.sliding-card,.invitation section .rsvp-photo {border-radius:50% 50% 5px 5px / 50cqw 50cqw 5px 5px}
+  .invitation .hero-arch,.sliding-card {border-radius:999px 999px 5px 5px}
+  .invitation .rsvp-photo img {border-radius:inherit}
+}
+@media(max-width:760px){
+  .invitation .rsvp-section .rsvp-photo {overflow:hidden;border-radius:999px 999px 4px 4px}
+  .invitation .rsvp-section .rsvp-photo::after {border-radius:inherit}
+}
