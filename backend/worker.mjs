@@ -1,6 +1,6 @@
 import {campaign,tick,webhook} from './mail.mjs'
 import {save,link,list} from './guests.mjs'
-import {reply} from './rsvp.mjs'
+import {reply,findGuest} from './rsvp.mjs'
 import {identity,check} from './auth.mjs'
 import {scope} from './db.mjs'
 import {shell,client} from './admin.mjs'
@@ -24,6 +24,7 @@ export async function handle(req,env,authenticate=identity){
      try{body=JSON.parse(raw)}catch{check(false)}
      check(body&&typeof body==='object'&&!('event' in body))
    }
+   if(post&&path==='/api/find')return json(await findGuest(env,body,req.headers.get('cf-connecting-ip')))
    if(post&&path==='/api/invite')return json(await reply(env,body,'guest',true))
    if(post&&path==='/api/rsvp')return json(await reply(env,body))
    const actor=await authenticate(req,env)

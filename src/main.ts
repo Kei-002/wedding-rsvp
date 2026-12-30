@@ -110,7 +110,7 @@ app.innerHTML = `
 
       <section class="faq-section section-grid" aria-labelledby="faq-title"><span class="line-bloom line-bl tone-clay" aria-hidden="true"></span><div class="section-intro"><p class="eyebrow">Good to know</p><h3 id="faq-title">A few<br><em>little answers.</em></h3><div class="gift-card"><img class="bloom gift-bloom" src="/assets/floral-anemone.svg" alt=""><h4>A note on gifts</h4><p>${escapeHtml(giftNote)}</p></div></div><div class="faq-list">${faqMarkup}</div></section>
 
-      <section class="rsvp-section section-grid" id="rsvp"><span class="line-bloom line-bl tone-gold" aria-hidden="true"></span><div class="rsvp-heading"><img class="bloom rsvp-spray" src="/assets/floral-garland.svg" alt=""><p class="eyebrow">Your seat is waiting</p><h3>Will we see<br><em>you there?</em></h3><p class="rsvp-deadline">${escapeHtml(rsvp.deadline)}<br><a href="${escapeHtml(rsvp.contactHref)}">${escapeHtml(rsvp.contactLabel)}</a></p><figure class="rsvp-photo"><img src="${media.rsvpPhoto.src}" srcset="${media.rsvpPhoto.src.replace("-1440","-480")} 480w, ${media.rsvpPhoto.src.replace("-1440","-960")} 960w" sizes="min(82vw, 320px)" alt="${escapeHtml(media.rsvpPhoto.alt)}" loading="lazy"></figure></div><form class="rsvp-form" id="rsvp-form" novalidate><label class="field wide"><span>Your name <b>*</b></span><input name="name" required autocomplete="name" placeholder="First and last name"></label><fieldset class="attendance-field"><legend>Will you be joining us? <b>*</b></legend><label><input type="radio" name="attendance" value="joyfully_accept" required><span>Accept</span></label><label><input type="radio" name="attendance" value="regretfully_decline"><span>Decline</span></label></fieldset><label class="field guest-count"><span>Number attending</span><select name="guests"><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option></select></label><label class="field wide"><span>A note for the couple</span><textarea name="message" rows="3" placeholder="Leave us a little love..."></textarea></label><button class="submit-button wide" type="submit">Check RSVP <span>↗</span></button><p class="preview-note wide">Preview only · Responses are not sent or saved.</p><p class="form-status wide" id="form-status" role="status"></p></form></section>
+      <section class="rsvp-section section-grid" id="rsvp"><span class="line-bloom line-bl tone-gold" aria-hidden="true"></span><div class="rsvp-heading"><img class="bloom rsvp-spray" src="/assets/floral-garland.svg" alt=""><p class="eyebrow">Your seat is waiting</p><h3>Will we see<br><em>you there?</em></h3><p class="rsvp-deadline">${escapeHtml(rsvp.deadline)}<br><a href="${escapeHtml(rsvp.contactHref)}">${escapeHtml(rsvp.contactLabel)}</a></p><figure class="rsvp-photo"><img src="${media.rsvpPhoto.src}" srcset="${media.rsvpPhoto.src.replace("-1440","-480")} 480w, ${media.rsvpPhoto.src.replace("-1440","-960")} 960w" sizes="min(82vw, 320px)" alt="${escapeHtml(media.rsvpPhoto.alt)}" loading="lazy"></figure></div><form class="rsvp-form" id="rsvp-form" novalidate><label class="field wide"><span>Your name <b>*</b></span><input name="name" required autocomplete="name" placeholder="First and last name"></label><fieldset class="attendance-field"><legend>Will you be joining us? <b>*</b></legend><label><input type="radio" name="attendance" value="joyfully_accept" required><span>Accept</span></label><label><input type="radio" name="attendance" value="regretfully_decline"><span>Decline</span></label></fieldset><label class="field guest-count"><span>Number attending</span><select name="guests"><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option></select></label><label class="field wide"><span>A note for the couple</span><textarea name="message" rows="3" placeholder="Leave us a little love..."></textarea></label><button class="submit-button wide" type="submit">Find my name <span>↗</span></button><p class="preview-note wide"></p><p class="form-status wide" id="form-status" role="status"></p></form></section>
 
       <dialog class="photo-viewer" aria-label="Wedding photos">
         <button type="button" class="close-viewer" aria-label="Close photo">×</button>
@@ -456,7 +456,7 @@ const updateCountdown = () => { const seconds = Math.max(0, Math.floor((weddingT
 updateCountdown()
 window.setInterval(updateCountdown, 1000)
 
-import { connect } from './reply'
+import { connect, findGuest } from './reply'
 const form = document.querySelector<HTMLFormElement>('#rsvp-form')!
 if(location.hash.startsWith('#invite=')){
   const token=location.hash.slice(8)
@@ -466,25 +466,7 @@ if(location.hash.startsWith('#invite=')){
     if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth'})}
   }))
 }else{
-const status = form.querySelector<HTMLElement>('#form-status')!
-const guests = form.querySelector<HTMLSelectElement>('select')!
-const guestCount = form.querySelector<HTMLElement>('.guest-count')!
-form.addEventListener('input', () => {
-  status.textContent = ''
-  const declined = form.querySelector('input[value="regretfully_decline"]:checked') !== null
-  guests.disabled = declined
-  guestCount.hidden = declined
-})
-form.addEventListener('submit', e => {
-  e.preventDefault()
-  form.classList.toggle('has-error', !form.checkValidity())
-  if (!form.reportValidity()) {
-    status.textContent = 'Please complete your name and attendance choice.'
-    return
-  }
-  status.textContent = 'Required fields complete. This preview has not sent your RSVP.'
-})
-
+  findGuest(form)
 }
 // Keep the floating player outside the input area on small screens.
 const rsvpSection = document.querySelector<HTMLElement>('#rsvp')!
