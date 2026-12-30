@@ -144,7 +144,7 @@ export const invitation: InvitationContent = {
   },
   giftNote: 'Your presence is the greatest gift. If you would like to bless us further, a monetary gift toward our first home would be warmly appreciated.',
   faqs: [
-    { question: 'How do I RSVP?', answer: 'Open your personal link or enter your full name and invitation code below. Please reply for yourself. Each invitation reserves one seat.' },
+    { question: 'How do I RSVP?', answer: 'Enter your full name below, then accept or decline and confirm your RSVP. Please reply for yourself only. Each invited guest has one seat.' },
     { question: 'What time should I arrive?', answer: 'Guests may arrive from 3:00 PM. The ceremony begins promptly at 4:00 PM.' },
     { question: 'Are children welcome?', answer: 'We adore your little ones, but our celebration is adults only, apart from the children in our entourage.' },
     { question: 'Can I take photos during the ceremony?', answer: 'We are having an unplugged ceremony, so please keep phones away until the reception. Our photographers have it covered.' },

@@ -26,5 +26,18 @@
       }
     ]
   },
-  "keep_names": false
+  "keep_names": false,
+  "vars": {
+    "EVENT": "wedding",
+    "ACCESS_AUD": "af857bd6d24db3cbc7a1ec88689e418ead1f608ac547169239e276924a052ad9",
+    "ACCESS_ISSUER": "https://misty-sound-a85a.cloudflareaccess.com"
+  },
+  "d1_databases": [
+    {
+      "database_id": "bf949a75-985f-4f15-9c5e-fd946f38221a",
+      "database_name": "wedding-rsvp-production",
+      "binding": "DB",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
