@@ -56,9 +56,9 @@ export const invitation: InvitationContent = {
     shortLine: 'Joyfully request the honor of your presence as we celebrate our union.',
   },
   event: {
-    dateLabel: 'Wednesday, March 3, 2027',
-    dateStart: '20270303T160000',
-    dateEnd: '20270303T220000',
+    dateLabel: 'Saturday, March 6, 2027',
+    dateStart: '20270306T160000',
+    dateEnd: '20270306T220000',
     timeLabel: '4:00 in the afternoon',
     venue: 'The Glasshouse Garden',
     address: '18 Garden Lane',
