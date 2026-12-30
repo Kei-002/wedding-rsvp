@@ -172,16 +172,54 @@ section:has(.new) {position:relative}
 .inside form label{flex-basis:100%}
 }
 @media(max-width:360px){.tools{display:grid;width:100%}}
+.guest-tools .commands,.selection{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.guest-tools [hidden]{display:none}
+.guest-tools button{margin:0;padding:10px 15px;font-size:14px}
+.guest-tools .commands label{display:flex;gap:10px;align-items:center;flex:1 1 auto;cursor:pointer;font-size:14px}
+.guest-tools .commands button,.guest-tools [data-clear],.guest-tools [data-cancel]{background:white;color:#803348;border:1px solid #dec9ce}
+.guest-tools .commands button:hover,.guest-tools [data-clear]:hover,.guest-tools [data-cancel]:hover{background:#f9e9ec}
+.guest-tools input[type=checkbox],#results [data-pick]{width:18px;height:18px;accent-color:#84344a;margin:0;padding:0;cursor:pointer;flex:none}
+.guest-tools .commands{padding:0 16px 0 18px}
+.selection,.upload{padding:14px 18px;background:#f6e6e7;border-radius:14px;margin-top:12px}
+.selection{position:sticky;top:10px;z-index:1}
+.selection strong{margin-right:auto}
+.upload .commands{padding:0}
+.upload input{background:white}
+.report{margin-top:12px;font-weight:600}
+.sample{max-height:220px;overflow:auto;background:white;border-radius:8px;margin:10px 0}
+.sample p{font-size:14px;margin:0;padding:8px 12px;border-bottom:1px solid #eee}
+#results article:has([data-pick]){display:grid;align-items:start;grid-template-columns:36px minmax(0,1fr)}
+#results [data-pick]{margin:26px 0 0 17px}
+#results article:has([data-pick]) .house{padding-left:12px}
+@media(max-width:700px){
+ .guest-tools .commands{padding:0;gap:7px}
+ .guest-tools .commands label{flex-basis:100%;padding:9px 12px}
+ .guest-tools .commands button{flex:auto}
+ .selection,.upload{padding:12px;gap:6px}
+ .selection strong{flex-basis:100%}
+ .selection button{padding:10px}
+ #results article:has([data-pick]){grid-template-columns:32px minmax(0,1fr)}
+ #results [data-pick]{margin:21px 0 0 11px}
+ #results article:has([data-pick]) .house{padding-left:6px}
+ #results article:has([data-pick]) .inside{padding-left:4px}
+}
+.categoryEdit:not([hidden]){display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:12px 0}
+.categoryEdit input{width:100%}
+.categoryEdit [data-close]{background:transparent;color:#803348}
+.sample b{color:#7c3447}
+.guest-tools input[type=file]{width:min(100%,370px)}
+#message:not(:empty){margin-bottom:14px}
 </style><header><h1><span>♡</span> Wedding desk</h1><nav></nav></header><main><div role=status id=message></div><div class=top></div><section></section></main>
 <script type=module src="/admin/app.js"></script></html>`
-export function client(){
+export function client(guestCsv){
+ const csv=guestCsv()
  const pages=['Dashboard','Guests','RSVPs','Email']
  const section=document.querySelector('section'), message=document.querySelector('#message')
  const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
  let data,page
  async function api(path,body){
    const res=await fetch('/admin/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
-   if(!res.ok)throw Error(res.status===409?'Changed elsewhere. Refresh before editing.':'Request rejected. Check fields and permissions.')
+   if(!res.ok)throw Error(res.status===413?'File is too large. Split it into smaller files.':res.status===409&&path==='bulk'?'The list changed or a duplicate was found. Refresh and review the selection.':res.status===409?'Changed elsewhere. Refresh before editing.':'Request rejected. Check fields and permissions.')
    return res.json()
  }
  const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M16 21v-2a6 6 0 0 0-12 0v2 M10 3a4 4 0 1 0 .01 0 M16 4q6 4 0 8 M18 15q4 1 4 6','M5 4h14v17H5z M9 3h6v4H9z M8 13l3 3 5-6','M2 5h20v14H2z M2 6l10 8 10-8']
@@ -268,11 +306,175 @@ export function client(){
    section.querySelector('[name=search]').value=search
    search=''
    filter=''
+   const manage=page==='Guests'&&editor()
+   let visible=[]
+   const selected=new Set()
+   const tools=document.createElement('div')
+   if(manage){
+     tools.className='guest-tools'
+     tools.innerHTML='<div class=commands><label><input type=checkbox data-all> <span></span></label>'+
+       '<button type=button data-export>Export CSV</button><button type=button data-import>Import CSV</button></div>'+
+       '<div class=selection hidden><strong></strong><button type=button data-category>Set category</button><button type=button data-archive>Archive</button><button type=button data-clear>Clear</button></div>'+
+       '<div class=categoryEdit hidden><label>New category<input maxlength=120 placeholder="Family, friends, colleagues…" list=savedCategories></label><datalist id=savedCategories>'+[...new Set(data.houses.map(h=>h.category).filter(Boolean))].map(c=>'<option value="'+esc(c)+'"></option>').join('')+'</datalist><button data-set>Apply</button><button data-close>Cancel</button></div>'+
+       '<details class=upload hidden><summary>Import guests</summary><p>Choose a UTF-8 CSV with up to 500 guests. Match by full name and email, including archived guests. Attendance and visibility are ignored. New guests start as pending.</p>'+
+       '<div class=commands><button type=button data-template>Download template</button><input aria-label="Choose guest CSV" type=file accept=".csv,text/csv"></div>'+
+       '<div role=status class=report></div><div class=sample></div><button data-apply disabled>Import guests</button><button data-cancel>Cancel</button></details>'
+     section.querySelector('#results').before(tools)
+   }
+   const people=new Map(data.guests.map(g=>[g.house,g]))
+   const value=k=>section.querySelector('[name='+k+']').value
+   const control=attr=>tools.querySelector('[data-'+attr+']')
+   const archived=()=>value('visibility')==='1'
+   function updateSelection(){
+     const count=selected.size
+     tools.querySelector('.categoryEdit').hidden=true
+     control('all').checked=!!count&&count===visible.length
+     control('all').indeterminate=!!count&&count!==visible.length
+     control('all').disabled=!visible.length
+     control('archive').disabled=control('category').disabled=count>500
+     control('all').nextElementSibling.textContent='Select all matches ('+visible.length+')'
+     control('export').disabled=!visible.length
+     control('export').textContent='Export CSV ('+(count||visible.length)+')'
+     control('export').title=count?'Download only the selection':'Download every matching guest'
+     const bar=tools.querySelector('.selection')
+     bar.hidden=!count
+     bar.querySelector('strong').textContent=count+' selected'+(count>500?' · Select up to 500 for edits':'')
+     control('archive').textContent=archived()?'Restore':'Archive'
+     control('category').hidden=archived()
+   }
+   function download(filename,rows){
+     const a=document.createElement('a')
+     a.href=URL.createObjectURL(new Blob([csv.encode(rows)],{type:'text/csv;charset=utf-8'}))
+     a.download=filename+'.csv'
+     a.click()
+     setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+   }
+   function wireTools(){
+     const boxes=()=>section.querySelectorAll('[data-pick]')
+     const choose=checked=>{
+       selected.clear()
+       boxes().forEach(box=>{
+         box.checked=checked
+         if(checked)selected.add(box.dataset.pick)
+       })
+       updateSelection()
+     }
+     control('all').onchange=e=>choose(e.target.checked)
+     control('clear').onclick=()=>choose(false)
+     control('export').onclick=()=>{
+       const guests=visible.filter(h=>!selected.size||selected.has(h.id))
+       download('guests-'+(archived()?'archived':'active'),[[...csv.columns,'Attendance','Visibility'],...guests.map(h=>{
+         const g=people.get(h.id)
+         return [g.name,h.email,h.category,g.diet,g.answer,h.archived?'Archived':'Active']
+       })])
+     }
+     const upload=tools.querySelector('.upload')
+     const file=upload.querySelector('input')
+     const report=upload.querySelector('.report')
+     const sample=upload.querySelector('.sample')
+     let ready=[]
+     const clearPreview=()=>{
+       ready=[]
+       report.textContent=sample.textContent=''
+       control('apply').disabled=true
+     }
+     control('template').onclick=()=>download('guest-template',[csv.columns])
+     control('import').onclick=()=>{
+       upload.hidden=false
+       upload.open=true
+       file.focus()
+     }
+     control('cancel').onclick=()=>{
+       file.value=''
+       clearPreview()
+       upload.hidden=true
+       control('import').focus()
+     }
+     file.onchange=async()=>{
+       clearPreview()
+       const current=file.files[0]
+       file.disabled=true
+       if(!current){file.disabled=false;return}
+       try{
+         if(current.size>700000)throw Error('Choose a CSV under 700 KB.')
+         const text=new TextDecoder('utf-8',{fatal:true}).decode(await current.arrayBuffer())
+         if(file.files[0]!==current)return
+         const preview=csv.preview(text,data.houses.map(h=>({name:h.label,email:h.email})))
+         const invalid=preview.filter(r=>r.problem)
+         const skipped=preview.filter(r=>r.duplicate)
+         ready=preview.filter(r=>!r.problem&&!r.duplicate).map(r=>r.guest)
+         report.textContent=ready.length+' new · '+skipped.length+' duplicates skipped · '+invalid.length+' invalid'
+         const ordered=[...invalid,...skipped,...preview.filter(r=>!r.problem&&!r.duplicate)]
+         sample.innerHTML=ordered.map(r=>'<p><b>Row '+r.record+' · '+esc(r.problem||(r.duplicate?'Duplicate':'New'))+'</b><br>'+
+           [r.guest.name,r.guest.email,r.guest.category,r.guest.diet].filter(Boolean).map(esc).join(' · ')+'</p>').join('')
+         control('apply').textContent='Import '+ready.length+' guests'
+         control('apply').disabled=!ready.length||!!invalid.length
+         if(invalid.length)report.textContent+='. Correct the file and choose it again.'
+       }catch(e){report.textContent=e instanceof TypeError?'Save your file as UTF-8 CSV.':e.message}finally{file.disabled=false}
+     }
+     async function perform(action,rows,category){
+       const visibility=value('visibility')
+       tools.inert=true
+       try{
+         const result=await api('bulk',{action,rows,category})
+         message.textContent=(action==='import'?'Imported ':action==='archive'?'Archived ':action==='restore'?'Restored ':'Updated ')+result.count+(result.count===1?' guest.':' guests.')
+         await show()
+         if(page==='Guests'&&action!=='import'){
+           const picker=section.querySelector('[name=visibility]')
+           picker.value=visibility
+           picker.dispatchEvent(new Event('input'))
+         }
+       }catch(e){message.textContent=e.message}
+       finally{tools.inert=false}
+     }
+     control('apply').onclick=()=>{
+       if(ready.length&&confirm('Add '+ready.length+' new guests? Existing guests keep their current details.'))perform('import',ready)
+     }
+     const targets=()=>visible.filter(h=>selected.has(h.id)).map(h=>({id:h.id,version:h.version}))
+     const panel=tools.querySelector('.categoryEdit')
+     const category=panel.querySelector('input')
+     control('category').onclick=()=>{
+       panel.hidden=false
+       category.value=''
+       category.focus()
+     }
+     control('close').onclick=()=>{panel.hidden=true;control('category').focus()}
+     category.onkeydown=e=>{
+       if(e.key==='Enter'){e.preventDefault();control('set').click()}
+       if(e.key==='Escape')control('close').click()
+     }
+     control('set').onclick=()=>{
+       if(category.value.trim())perform('category',targets(),category.value.trim())
+       else category.focus()
+     }
+     control('archive').onclick=()=>{
+       const action=archived()?'restore':'archive'
+       if(confirm((archived()?'Restore ':'Archive ')+selected.size+' guests? Replies are preserved. Previous invitation links and codes will no longer work.'))perform(action,targets())
+     }
+   }
+   if(manage)wireTools()
    function render(){
-     const value=k=>section.querySelector('[name='+k+']').value
-     section.querySelector('#results').innerHTML=data.houses.filter(h=>String(h.archived)===value('visibility')&&
-       [h.label,h.email,h.category,...roster(h).map(g=>g.name)].join(' ').toLowerCase().includes(value('search').toLowerCase())&&
-       (!value('answer')||roster(h).some(g=>!g.archived&&g.answer===value('answer')))).map(page==='Guests'?guestCard:response).join('')||'<p>No matching guests.</p>'
+     selected.clear()
+     visible=data.houses.filter(h=>String(h.archived)===value('visibility')&&
+       [h.label,h.email,h.category].join(' ').toLowerCase().includes(value('search').trim().toLowerCase())&&
+       (!value('answer')||people.get(h.id)?.answer===value('answer')))
+     const results=section.querySelector('#results')
+     results.innerHTML=visible.map(page==='Guests'?guestCard:response).join('')||'<p>No matching guests.</p>'
+     if(!manage)return
+     results.querySelectorAll('article').forEach((article,i)=>{
+       const h=visible[i]
+       const box=document.createElement('input')
+       box.type='checkbox'
+       box.dataset.pick=h.id
+       box.setAttribute('aria-label','Select '+h.label)
+       box.onchange=()=>{
+         if(box.checked)selected.add(h.id)
+         else selected.delete(h.id)
+         updateSelection()
+       }
+       article.prepend(box)
+     })
+     updateSelection()
    }
    section.querySelectorAll('[name=search],[name=visibility],[name=answer]').forEach(el=>el.oninput=render)
    render()
