@@ -21,7 +21,7 @@ test('atomic rollback',async()=>{
 })
 test('parallel capture and signed replay',async()=>{
  const {env,row}=await setup()
- assert.equal(row().body,'Hello Fixture,\n\nYour RSVP has been recorded. Attending: 1')
+ assert.equal(row().body,'Hello there,\n\nThank you for your RSVP. Your reply:\n\nJamie <Test> — Attending')
  await Promise.all([tick(env),tick(env)])
  assert.equal(row().attempts,1)
  assert.equal(row().state,'sent')

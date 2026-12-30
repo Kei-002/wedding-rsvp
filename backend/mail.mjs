@@ -12,7 +12,7 @@ export async function campaign(env,b,actor){
  check(['Invitation','Reminder'].includes(b.template)&&/^[a-f0-9-]{36}$/.test(b.request))
  const rows=await q(`SELECT h.*,e.title FROM households h JOIN events e ON h.event=e.id
  WHERE h.event=? AND archived=0 AND email<>'' AND deadline>unixepoch()
- AND EXISTS(SELECT 1 FROM guests WHERE event=h.event AND house=h.id AND archived=0 AND (?='Invitation' OR answer='pending'))
+ AND EXISTS(SELECT 1 FROM solo WHERE event=h.event AND house=h.id AND (?='Invitation' OR answer='pending'))
  LIMIT 91`,b.template).all()
  check(rows.results.length<=90)
  await env.DB.batch([...rows.results.map(h=>enqueue(env,h,b.template,b.request,'Please respond using your private invitation link shared separately.')),audit(actor,b.template,b.request)])

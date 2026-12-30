@@ -186,7 +186,6 @@ export function client(){
  }
  const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M16 21v-2a6 6 0 0 0-12 0v2 M10 3a4 4 0 1 0 .01 0 M16 4q6 4 0 8 M18 15q4 1 4 6','M5 4h14v17H5z M9 3h6v4H9z M8 13l3 3 5-6','M2 5h20v14H2z M2 6l10 8 10-8']
  const badge=a=>'<span class="badge '+esc(a)+'">'+esc(a)+'</span>'
- const person=g=>'<div class=person><span class=avatar>'+esc(g.name.slice(0,1).toUpperCase())+'</span><strong>'+esc(g.name)+(g.companion?' <small>+1</small>':'')+'</strong>'+badge(g.archived?'archived':g.answer)+'</div>'
  function dashboard(){
    const active=new Set(data.houses.filter(h=>!h.archived).map(h=>h.id))
    const guests=data.guests.filter(g=>active.has(g.house)&&!g.archived)
@@ -199,29 +198,25 @@ export function client(){
      '<div class=stats>'+['Total guests','Attending','Awaiting reply','Declined'].map((label,i)=>
        '<a href="'+(i?'#RSVPs':'#Guests')+'" data-filter="'+(['','accepted','pending','declined'][i])+'"><span>'+label+'</span><b>'+[guests.length,...counts][i]+'</b></a>').join('')+'</div>'+
      '<article><div class=between><h3>Awaiting reply</h3><a href="#RSVPs" data-filter="pending">View all →</a></div>'+
-     (waiting.slice(0,6).map(g=>'<a class=person href="#RSVPs" data-person="'+esc(g.name)+'"><span class=avatar>'+initials(g.name)+'</span><strong>'+esc(g.name)+(g.companion?' <small>+1</small>':'')+'</strong><span class=group>'+esc(data.houses.find(h=>h.id===g.house)?.category)+'</span>'+badge('pending')+'</a>').join('')||
-     (guests.length?'<p>Everyone has replied.</p>':'<p>Add a household to start tracking replies.</p>'))+'</article>'
+     (waiting.slice(0,6).map(g=>'<a class=person href="#RSVPs" data-person="'+esc(g.name)+'"><span class=avatar>'+initials(g.name)+'</span><strong>'+esc(g.name)+'</strong><span class=group>'+esc(data.houses.find(h=>h.id===g.house)?.category)+'</span>'+badge('pending')+'</a>').join('')||
+     (guests.length?'<p>Everyone has replied.</p>':'<p>Add a guest to start tracking replies.</p>'))+'</article>'
  }
  const initials=name=>esc(name.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase())
  let search=''
- function household(h){
-   const members=roster(h).filter(g=>!g.archived)
-   const states=[...new Set(members.map(g=>g.answer))]
-   return '<article><details><summary class=house><span class=avatar>'+initials(h.label)+'</span><span><strong>'+esc(h.label)+'</strong><em>'+esc(h.category||'Household')+' · '+members.length+(members.length===1?' guest':' guests')+'</em></span><span class=contact>'+esc(h.email)+'</span>'+
-     (states.length===1?badge(states[0]):badge(states.length?'Mixed':'Archived'))+'<span class=arrow>›</span></summary>'+
-     '<div class=inside><p>'+esc(h.email)+'</p>'+roster(h).map(person).join('')+
-     (editor()?'<details><summary>Edit household</summary>'+edit(h)+'</details>'+(!h.archived?'<button data-link="'+h.id+'">'+(h.linked?'Replace':'Create')+' & copy invitation link</button>':''):'')+'</div></details></article>'
+ function guestCard(h){
+   const guest=roster(h)[0]
+   return '<article><details><summary class=house><span class=avatar>'+initials(h.label)+'</span><span><strong>'+esc(h.label)+'</strong><em>'+esc(h.category||'Guest')+'</em></span><span class=contact>'+esc(h.email)+'</span>'+
+     badge(h.archived?'archived':guest.answer)+'<span class=arrow>›</span></summary>'+
+     '<div class=inside><p>'+esc(h.email)+'</p>'+
+     (editor()?'<details><summary>Edit guest</summary>'+edit(h)+'</details>'+(!h.archived?'<button data-link="'+h.id+'">'+(h.linked?'Replace':'Create')+' & copy link & code</button>':''):'')+'</div></details></article>'
  }
  let filter=''
  const roster=h=>data.guests.filter(g=>g.house===h.id)
  const input=(key,label,v='',type='text')=>'<label>'+label+'<input type="'+type+'" name="'+key+'" value="'+esc(v)+'"></label>'
  const archive=v=>'<label>Visibility<select name="archived"><option value="">Active</option><option value="1" '+(v?'selected':'')+'>Archived</option></select></label>'
- function slot(g={}){
-   return '<fieldset class="row" data-id="'+esc(g.id)+'" data-plus="'+Number(!!g.companion)+'">'+input('name',g.companion?'Plus-one':'Guest',g.name)+input('diet','Dietary notes',g.diet)+(g.id?archive(g.archived):'<button type=button data-remove>Remove</button>')+'</fieldset>'
- }
  function edit(h){
-   return '<form data-save="'+esc(h.id)+'"><div class=row>'+input('label','Household',h.label)+input('email','Contact email',h.email,'email')+input('category','Group',h.category)+archive(h.archived)+'</div><div class=slots>'+
-     (h.id?roster(h).map(slot).join(''):slot())+'</div><div class=row><button type=button data-add="0">Add guest</button><button type=button data-add="1">Add plus-one</button><button>Save household</button></div><p>Saving revokes existing links. Keep at least one active named guest.</p></form>'
+   const guest=roster(h)[0]
+   return '<form data-save="'+esc(h.id)+'"><div class=row>'+input('name','Full name',h.label)+input('email','Contact email',h.email,'email')+input('category','Category',h.category)+input('diet','Dietary notes',guest?.diet)+archive(h.archived)+'</div><button>Save guest</button><p>Saving revokes the previous link and code.</p></form>'
  }
  const read=el=>Object.fromEntries(new FormData(el))
  const editor=()=>data.role==='editor'
@@ -231,16 +226,14 @@ export function client(){
    return '<details><summary>History & notes ('+history.length+')</summary>'+log+'</details>'+
     (editor()&&!h.archived?'<form data-override="'+h.id+'"><div class=row>'+roster(h).filter(g=>!g.archived).map(g=>
      '<label>'+esc(g.name)+'<select required name="'+g.id+'"><option value="">Choose</option>'+['accepted','declined'].map(a=>'<option '+(a===g.answer?'selected':'')+'>'+a+'</option>').join('')+'</select></label>').join('')+
-     input('note','Note visible to guests',history[0]?.note)+'<button>Override RSVP</button></div></form>':'')
+     input('note','Admin note',history[0]?.note)+'<button>Override RSVP</button></div></form>':'')
  }
  function response(h){
-   const guests=roster(h).filter(g=>!g.archived)
-   const states=[...new Set(guests.map(g=>g.answer))]
-   const status=states.length===1?states[0]:states.length?'mixed':'archived'
+   const status=h.archived?'archived':roster(h)[0].answer
    const notes=data.history.filter(r=>r.house===h.id).length
-   return '<article><details><summary class=house><span class=avatar>'+initials(h.label)+'</span><span><strong>'+esc(h.label)+'</strong><em>'+esc(h.category||'Household')+' · '+guests.length+(guests.length===1?' guest':' guests')+'</em></span>'+
+   return '<article><details><summary class=house><span class=avatar>'+initials(h.label)+'</span><span><strong>'+esc(h.label)+'</strong><em>'+esc(h.category||'Guest')+'</em></span>'+
      '<span class=contact>'+ (notes?notes+(notes===1?' entry':' entries'):'No history')+'</span>'+badge(status)+'<span class=arrow>›</span></summary>'+
-     '<div class=inside><p>'+esc(h.email)+'</p>'+roster(h).map(person).join('')+review(h)+'</div></details></article>'
+     '<div class=inside><p>'+esc(h.email)+'</p>'+review(h)+'</div></details></article>'
  }
  function mailbox(){
    const names=new Map(data.houses.map(h=>[h.id,h.label]))
@@ -248,7 +241,7 @@ export function client(){
    const attention=j=>['failed','uncertain','retry'].includes(j.state)||j.delivery==='bounced'
    const actions=editor()?'<div class=tools><button data-mail="Invitation">Queue invitation</button><button data-mail="Reminder">Queue reminder</button></div>':''
    section.innerHTML='<div class=capture><div><strong>Capture only</strong><p>Guests receive no email in this test mode.</p></div>'+actions+'</div>'+
-     '<div class=row>'+input('lookup','Find a household')+'<label>Message<select name=template><option value="">All messages</option>'+[...new Set(jobs.map(j=>j.template))].map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></label>'+
+     '<div class=row>'+input('lookup','Find a guest')+'<label>Message<select name=template><option value="">All messages</option>'+[...new Set(jobs.map(j=>j.template))].map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></label>'+
      '<label>Status<select name=state><option value="">All statuses</option><option value="attention">Needs attention</option>'+[...new Set(jobs.flatMap(j=>[j.state,j.delivery]))].map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></label></div>'+
      '<div class=between><h3>Activity</h3><span role=status id=count></span></div><div id=results></div>'
    const results=section.querySelector('#results')
@@ -269,8 +262,8 @@ export function client(){
    render()
  }
  function directory(){
-   section.innerHTML='<div class=row>'+input('search','Find a name, group or email')+'<label>Attendance<select name=answer><option value="">All</option><option>accepted</option><option>declined</option><option>pending</option></select></label><label>Households<select name=visibility><option value="0">Active</option><option value="1">Archived</option></select></label></div>'+
-    (editor()&&page==='Guests'?'<details class=new><summary>Add household</summary>'+edit({})+'</details>':'')+'<div id=results></div>'
+   section.innerHTML='<div class=row>'+input('search','Find a name, category or email')+'<label>Attendance<select name=answer><option value="">All</option><option>accepted</option><option>declined</option><option>pending</option></select></label><label>Guests<select name=visibility><option value="0">Active</option><option value="1">Archived</option></select></label></div>'+
+    (editor()&&page==='Guests'?'<details class=new><summary>Add guest</summary>'+edit({})+'</details>':'')+'<div id=results></div>'
    section.querySelector('[name=answer]').value=filter
    section.querySelector('[name=search]').value=search
    search=''
@@ -279,7 +272,7 @@ export function client(){
      const value=k=>section.querySelector('[name='+k+']').value
      section.querySelector('#results').innerHTML=data.houses.filter(h=>String(h.archived)===value('visibility')&&
        [h.label,h.email,h.category,...roster(h).map(g=>g.name)].join(' ').toLowerCase().includes(value('search').toLowerCase())&&
-       (!value('answer')||roster(h).some(g=>!g.archived&&g.answer===value('answer')))).map(page==='Guests'?household:response).join('')||'<p>No matching households.</p>'
+       (!value('answer')||roster(h).some(g=>!g.archived&&g.answer===value('answer')))).map(page==='Guests'?guestCard:response).join('')||'<p>No matching guests.</p>'
    }
    section.querySelectorAll('[name=search],[name=visibility],[name=answer]').forEach(el=>el.oninput=render)
    render()
@@ -292,13 +285,11 @@ export function client(){
    if(e.target.closest('[data-person]'))search=e.target.closest('[data-person]').dataset.person
    if(e.target.closest('[data-filter]'))filter=e.target.closest('[data-filter]').dataset.filter
    const t=e.target
-   if(t.hasAttribute('data-remove'))t.closest('fieldset').remove()
-   if(t.dataset.add)t.form.querySelector('.slots').insertAdjacentHTML('beforeend',slot({companion:+t.dataset.add,name:+t.dataset.add?'Plus-one':''}))
    if(t.dataset.link)run(async()=>{
      const {id,version}=data.houses.find(h=>h.id===t.dataset.link)
-     const {token}=await api('link',{id,version})
-     const url=location.origin+'/#invite='+token
-     try{await navigator.clipboard.writeText(url);message.textContent='Invitation link copied.'}catch{message.textContent='Copy this private link '+url}
+     const {token,code}=await api('link',{id,version})
+     const url=location.origin+'/#invite='+token+'\nInvitation code: '+code.match(/.{4}/g).join('-')
+     try{await navigator.clipboard.writeText(url);message.textContent='Private link and code copied.'}catch{message.textContent='Copy this private invitation '+url}
    })
  }
  section.onsubmit=e=>{
@@ -310,10 +301,9 @@ export function client(){
      await api('override',{id,version,note,answers:Object.entries(fields).map(([id,answer])=>({id,answer}))})
      message.textContent='Response saved.'
    })
-   const guests=[...f.querySelectorAll('fieldset')].map(el=>({id:el.dataset.id,companion:+el.dataset.plus,...Object.fromEntries([...el.querySelectorAll('[name]')].map(i=>[i.name,i.value]))}))
    run(async()=>{
-     await api('save',{...read(f),id,version:data.houses.find(h=>h.id===id)?.version,guests})
-     message.textContent='Household saved.'
+     await api('save',{...read(f),id,version:data.houses.find(h=>h.id===id)?.version})
+     message.textContent='Guest saved.'
    })
  }
  async function show(){
@@ -327,7 +317,7 @@ export function client(){
      mailbox()
      section.onclick=e=>{
        const {mail,retry}=e.target.dataset
-       if(mail&&confirm('Queue for eligible households?'))run(()=>api('mail',{template:mail,request:crypto.randomUUID()}))
+       if(mail&&confirm('Queue for eligible guests?'))run(()=>api('mail',{template:mail,request:crypto.randomUUID()}))
        if(retry)run(()=>api('retry',{id:retry}))
      }
      return
