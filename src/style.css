@@ -327,3 +327,15 @@ a { color: inherit; }
 
 .is-opening .open-hint { animation: none; }
 .show-lining .gold-rose { display: none; }
+
+.rsvp-form [hidden] { display: none; }
+.rsvp-form .find-again { background: transparent; color: inherit; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; padding: 12px; }
+
+
+.rsvp-form .receipt {margin:0 0 1rem}
+.receipt em {font:inherit;text-transform:none;letter-spacing:0}
+.receipt small {display:block;margin-top:9px;color:#e2caba;font:14px/1.4 system-ui;letter-spacing:0;text-transform:none}
+@media(min-width:701px){.rsvp-form .receipt{margin:0}}
+
+.rsvp-form .find-again{background:none;border:0;color:inherit;padding:12px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.rsvp-form [name=code]{letter-spacing:.09em;text-transform:uppercase}
