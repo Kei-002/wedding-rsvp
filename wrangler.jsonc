@@ -1,0 +1,29 @@
+{
+  "main": "backend/worker.mjs",
+  "compatibility_date": "2026-12-30",
+  "name": "wedding-rsvp",
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist",
+    "run_worker_first": [
+      "/admin",
+      "/admin/*",
+      "/api/*"
+    ]
+  },
+  "previews": {
+    "vars": {
+      "EVENT": "wedding",
+      "ACCESS_AUD": "af857bd6d24db3cbc7a1ec88689e418ead1f608ac547169239e276924a052ad9",
+      "ACCESS_ISSUER": "https://misty-sound-a85a.cloudflareaccess.com"
+    },
+    "d1_databases": [
+      {
+        "migrations_dir": "migrations",
+        "database_id": "de30168e-303b-4b7f-9670-4b9994a57700",
+        "binding": "DB",
+        "database_name": "wedding-rsvp-preview"
+      }
+    ]
+  }
+}
