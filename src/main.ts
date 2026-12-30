@@ -70,10 +70,12 @@ app.innerHTML = `
           ${media.heroPhotos.map((photo, index) => `<button type="button" class="hero-photo hero-photo-${index + 1}" aria-label="View photo ${index + 1} of ${media.heroPhotos.length}"><img src="${photo.src.replace("-1440","-480")}" srcset="${photo.src.replace("-1440","-480")} 480w, ${photo.src} 1440w" sizes="150px" alt="${escapeHtml(photo.alt)}"></button>`).join('')}
           <p class="print-hint">Tap a photo to enlarge</p>
           <div class="letter-sprays" aria-hidden="true">
-            <img src="/assets/floral-posy.svg" alt="">
-            <img src="/assets/floral-cluster-soft.svg" alt="">
+            <img src="/assets/floral-meadow.svg" alt="">
             <img src="/assets/floral-spray.svg" alt="">
-            <img src="/assets/floral-posy-soft.svg" alt="">
+            <img src="/assets/floral-cluster-soft.svg" alt="">
+            <img src="/assets/floral-posy.svg" alt="">
+            <img src="/assets/floral-sprig.svg" alt="">
+            <img src="/assets/floral-bud.svg" alt="">
           </div>
           <div class="hero-arch">
             <p class="arch-side">Together with our families</p>
@@ -84,6 +86,13 @@ app.innerHTML = `
           </div>
           <div class="hero-pocket-wrap" aria-hidden="true"><div class="hero-pocket"><svg class="envelope-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,100 50,50 100,100"/><polyline points="3,4 50,47 97,4"/></svg></div></div>
           <span class="pocket-sprig" aria-hidden="true"></span>
+          <div class="letter-sprays pocket-flowers" aria-hidden="true">
+            <img src="/assets/floral-cluster.svg" alt="">
+            <img src="/assets/floral-posy-soft.svg" alt="">
+            <img src="/assets/floral-anemone.svg" alt="">
+            <img src="/assets/floral-sprig.svg" alt="">
+            <img src="/assets/floral-bud.svg" alt="">
+          </div>
           <img class="bloom arch-bloom-pocket" src="/assets/floral-posy.svg" alt="">
           <img class="bloom arch-bloom-bottom" src="/assets/floral-meadow.svg" alt="">
         </div>
@@ -349,6 +358,11 @@ const openInvitation = async () => {
       welcome.prepend(sprays)
       await lift.finished
       sprays.classList.add('unfold')
+      const flowers = invitationPage.querySelector<HTMLElement>('.pocket-flowers')!.cloneNode(true) as HTMLElement
+      flowers.style.cssText = sprays.style.cssText
+      flowers.style.zIndex = '8'
+      welcome.append(flowers)
+      flowers.classList.add('unfold')
       const motion = { duration: 940, easing: 'cubic-bezier(.42,0,.18,1)', fill: 'forwards' as const }
       const front = openButton.querySelector('.envelope-front')!
       const centerShift = target.left + target.width / 2 - (box.left + box.width / 2)
@@ -382,7 +396,7 @@ const openInvitation = async () => {
       await welcome.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 190 }).finished
     }
   } finally {
-    welcome.querySelector('.letter-sprays')?.remove()
+    welcome.querySelectorAll('.letter-sprays').forEach(layer => layer.remove())
     lock.abort()
     welcome.querySelector('.card-sleeve')?.remove()
     invitationPage.setAttribute('aria-hidden', 'false')

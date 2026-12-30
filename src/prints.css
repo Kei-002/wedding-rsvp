@@ -191,15 +191,34 @@ html:has(.outfits[open]) {overflow:hidden}
   .palette span { border: 3px solid #fff9ef; outline: 1px solid #aa77654d; }
 }
 .letter-sprays {position:absolute;inset:0;z-index:-1;pointer-events:none}
-.letter-sprays img {position:absolute;width:47%;transform-origin:50% 95%;opacity:0}
-.letter-sprays img:nth-child(1){left:-13%;top:18%;rotate:-24deg;--wait:90ms}
-.letter-sprays img:nth-child(2){right:-14%;top:12%;rotate:18deg;--wait:170ms}
-.letter-sprays img:nth-child(3){left:-16%;top:39%;rotate:-32deg;--wait:300ms}
-.letter-sprays img:nth-child(4){right:-15%;top:36%;rotate:27deg;--wait:380ms}
+.letter-sprays img {
+  position:absolute;
+  width:var(--size);
+  left:var(--left);
+  top:var(--top);
+  rotate:var(--lean);
+  transform-origin:50% 95%;
+  opacity:0;
+}
+.letter-sprays img:nth-child(1){--size:55%;--left:-19%;--top:34%;--lean:-32deg;--wait:50ms}
+.letter-sprays img:nth-child(2){--size:49%;--left:66%;--top:32%;--lean:26deg;--wait:120ms}
+.letter-sprays img:nth-child(3){--size:45%;--left:-13%;--top:19%;--lean:-14deg;--wait:250ms}
+.letter-sprays img:nth-child(4){--size:43%;--left:72%;--top:11%;--lean:12deg;--wait:310ms}
+.letter-sprays img:nth-child(5){--size:45%;--left:57%;--top:1%;--lean:21deg;--wait:430ms}
+.letter-sprays img:nth-child(6){--size:31%;--left:55%;--top:-3%;--lean:17deg;--wait:520ms}
+.hero-stage .pocket-flowers {z-index:2}
+.pocket-flowers img:nth-child(1){--size:42%;--left:-13%;--top:59%;--lean:-9deg;--wait:540ms}
+.pocket-flowers img:nth-child(2){--size:36%;--left:79%;--top:55%;--lean:8deg;--wait:620ms}
+.pocket-flowers img:nth-child(3){--size:27%;--left:13%;--top:72%;--lean:18deg;--wait:790ms}
+.pocket-flowers img:nth-child(4){--size:31%;--left:-13%;--top:43%;--lean:-14deg;--wait:470ms}
+.pocket-flowers img:nth-child(5){--size:23%;--left:67%;--top:72%;--lean:-25deg;--wait:870ms}
 .letter-sprays.unfold img,.is-open .letter-sprays img {opacity:1}
-.letter-sprays.unfold img {animation:unfold-spray 720ms cubic-bezier(.2,.72,.25,1) var(--wait) both}
+.letter-sprays.unfold img {animation:unfold-spray 790ms cubic-bezier(.2,.72,.25,1) var(--wait) both}
 @keyframes unfold-spray {
-  from {opacity:0;transform:translateY(25%) scale(.15) rotate(-15deg)}
-  72% {opacity:1;transform:scale(1.04) rotate(2deg)}
+  from {opacity:0;transform:translateY(28%) scale(.08) rotate(-14deg)}
+  72% {opacity:1;transform:scale(1.035) rotate(2deg)}
   to {opacity:1;transform:none}
+}
+@media(max-width:350px){
+  .pocket-flowers img:nth-child(2){--left:81%;--top:58%}
 }
