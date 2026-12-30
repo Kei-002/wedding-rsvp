@@ -1,3 +1,4 @@
+import {enqueue} from './mail.mjs'
 import {check} from './auth.mjs'
 import {scope} from './db.mjs'
 import {digest,field} from './guests.mjs'
@@ -30,6 +31,7 @@ export async function reply(env,b,actor='guest',preview=false){
  for(const g of guests)ops.push(env.DB.prepare('UPDATE guests SET answer=? WHERE event=? AND house=? AND id=?').bind(g.answer,env.EVENT,h.id,g.id))
  ops.push(q('INSERT INTO history(event,house,version,actor,snapshot,note) VALUES(?,?,?,?,?,?)',h.id,h.version+1,actor,snapshot,note),
    audit(actor,admin?'override':'reply',h.id))
+ if(h.email)ops.push(enqueue(env,h,'RSVP',h.version+1,'Your RSVP has been recorded. Attending: '+result.attending))
  await env.DB.batch(ops)
  return {...result,version:h.version+1}
 }

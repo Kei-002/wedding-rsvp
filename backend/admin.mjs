@@ -89,6 +89,16 @@ export function client(){
    page=pages.find(p=>encodeURIComponent(p)===location.hash.slice(1))||pages[0]
    document.querySelector('nav').innerHTML=pages.map(p=>'<a '+(p===page?'aria-current="page"':'')+' href="#'+encodeURIComponent(p)+'">'+p+'</a>').join('')
    data=await api('data')
+   if(page==='Email'){
+     section.innerHTML='<h2>Email · capture only</h2>'+(editor()?['Invitation','Reminder'].map(t=>'<button data-mail="'+t+'">Queue '+t+'</button>').join(''):'')+
+       data.jobs.map(j=>'<article>'+esc(j.template)+' · '+esc(j.house)+' · '+esc(j.state)+' / '+esc(j.delivery)+' · attempts '+j.attempts+(j.state==='retry'?' · '+new Date(j.due*1000).toISOString():'')+(editor()&&j.state==='failed'?'<button data-retry="'+j.id+'">Retry</button>':'')+'</article>').join('')
+     section.onclick=e=>{
+       const {mail,retry}=e.target.dataset
+       if(mail&&confirm('Queue for eligible households?'))run(()=>api('mail',{template:mail,request:crypto.randomUUID()}))
+       if(retry)run(()=>api('retry',{id:retry}))
+     }
+     return
+   }
    if(page==='Guests'||page==='RSVPs')return directory()
    section.innerHTML='<h2>'+page+'</h2>'+(page===pages[0]?esc(data.title)+' · '+data.role:'Planned for a later release.')
  }
