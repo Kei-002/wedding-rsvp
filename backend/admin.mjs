@@ -252,6 +252,33 @@ section:has(.new) {position:relative}
 .paging{font-size:13px;gap:5px}
 .paging button{padding:8px 5px}
 }
+body:has(.guestModal[open]){overflow:hidden}
+.guestModal{width:min(690px,94vw);max-height:90dvh;border:0;border-radius:20px;color:inherit;background:white;padding:0;box-shadow:0 20px 70px #34121f36;overflow:hidden}
+.guestModal[open]{display:flex;flex-direction:column}
+.guestModal::backdrop{background:#26191dd1;backdrop-filter:blur(3px)}
+.modalTop,.modalFoot{display:flex;justify-content:space-between;align-items:center;background:#f9eceb;padding:18px 24px;gap:12px}
+.modalTop>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.modalTop h2{font:30px Georgia;overflow-wrap:anywhere}
+.modalTop button,.modalFoot button{background:transparent;color:#752e41;border:1px solid #dcbfc2;padding:8px 14px;margin:0}
+.modalTop button{font:23px Arial;flex:none}
+.modalFoot{justify-content:flex-end;padding:10px 24px;background:white;border-top:1px solid #eee4e2}
+.modalBody{overflow:auto;overscroll-behavior:contain;padding:20px 24px}
+.modalBody form{border-bottom:1px solid #eee4e2;margin-bottom:18px;padding-bottom:16px}
+.modalBody .row{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px}
+.modalBody .row>*{min-width:0}
+.modalBody .row :is(input,select,textarea),.picker :is(select,input){width:100%;min-width:0}
+.modalBody textarea{resize:vertical;font:inherit;padding:10px;border:1px solid #ddd1cc;border-radius:10px}
+.modalBody [role=alert]:not(:empty){background:#fff0d2;color:#71293d;padding:12px;margin-bottom:12px}
+.picker label[hidden]{display:none}
+.picker label+label{margin-top:8px}
+.picker small:not(:empty){display:block;margin-top:6px;color:#803049}
+.records ol,.records ul{list-style:none;padding:0;margin:6px 0 20px}
+.records ol li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid #efe7e5}
+.records small{display:block;color:#716268;font-size:13px;font-weight:400;letter-spacing:0}
+.records ul li{background:#fbf4f1;border-radius:12px;padding:12px;margin-top:10px}
+.records ul p{white-space:pre-wrap;margin:5px 0 0;color:#36262a}
+.guestModal :focus-visible{outline:3px solid #ab5269;outline-offset:2px}
+@media(max-width:620px){.modalBody .row{grid-template-columns:1fr}.modalBody,.modalTop{padding:16px}.modalTop h2{font-size:24px}.guestModal{width:96vw;max-width:96vw;max-height:94dvh}.modalFoot{padding:8px 16px}.guestModal input,.guestModal select{font-size:16px}}
 </style><header><h1><span>♡</span> Wedding desk</h1><nav></nav></header><main><div role=status id=message></div><div class=top></div><section></section></main>
 <script type=module src="/admin/app.js"></script></html>`
 export function client(guestCsv){
@@ -287,14 +314,11 @@ export function client(guestCsv){
  function guestTable(list,people,manage,selected,sort,ascending){
    const headings=[['label','Name'],['category','Category'],['answer','RSVP'],['email','Email']]
    const head=headings.map(([key,label])=>'<th scope=col aria-sort="'+(sort===key?(ascending?'ascending':'descending'):'none')+'"><button data-sort="'+key+'">'+label+(sort===key?(ascending?' ↑':' ↓'):' ↕')+'</button></th>').join('')
-   const count=manage?6:5
    const rows=list.map(h=>{
      const g=people.get(h.id)
      const pick=manage?'<td class=pick><input type=checkbox data-pick="'+esc(h.id)+'" aria-label="Select '+esc(h.label)+'" '+(selected.has(h.id)?'checked':'')+'></td>':''
      return '<tr class=guestRow>'+pick+'<td class=identity><strong>'+esc(h.label)+'</strong></td><td class=category>'+esc(h.category||'—')+'</td><td class=answer>'+badge(g.answer)+'</td><td class=email>'+esc(h.email||'—')+'</td>'+
-       '<td class=options><button data-open="'+esc(h.id)+'" aria-expanded="false" aria-controls="entry-'+esc(h.id)+'">'+(manage?'Manage':'Details')+'</button></td></tr>'+
-       '<tr hidden id="entry-'+esc(h.id)+'"><td colspan="'+count+'"><div class=inside>'+
-       (manage?'<details><summary>Edit guest</summary>'+edit(h)+'</details>':'')+review(h)+'</div></td></tr>'
+       '<td class=options><button data-open="'+esc(h.id)+'" aria-haspopup="dialog">'+(manage?'Manage':'Details')+'</button></td></tr>'
    }).join('')
    return '<table class=guestTable><caption>Invited guests and attendance</caption><thead><tr>'+(manage?'<th scope=col aria-label="Selection"></th>':'')+head+'<th scope=col>Actions</th></tr></thead><tbody>'+rows+'</tbody></table>'
  }
@@ -304,17 +328,92 @@ export function client(guestCsv){
  const archive=v=>'<label>Visibility<select name="archived"><option value="">Active</option><option value="1" '+(v?'selected':'')+'>Archived</option></select></label>'
  function edit(h){
    const guest=roster(h)[0]
-   return '<form data-save="'+esc(h.id)+'"><div class=row>'+input('name','Full name',h.label)+input('email','Contact email',h.email,'email')+input('category','Category',h.category)+input('diet','Dietary notes',guest?.diet)+archive(h.archived)+'</div><button>Save guest</button><p>Use the guest’s full name as printed on the invitation.</p></form>'
+   return '<form data-save="'+esc(h.id)+'"><div class=row>'+input('name','Full name',h.label)+input('email','Contact email',h.email,'email')+categoryPicker(h.category)+input('diet','Dietary notes',guest?.diet)+archive(h.archived)+'</div><button>Save guest</button><p>Use the guest’s full name as printed on the invitation.</p></form>'
  }
  const read=el=>Object.fromEntries(new FormData(el))
  const editor=()=>data.role==='editor'
+ const categoryKey=value=>value.trim().normalize('NFC').toLowerCase()
+ function categories(){
+   const choices=new Map()
+   for(const h of data.houses)if(h.category&&!choices.has(categoryKey(h.category)))choices.set(categoryKey(h.category),h.category)
+   return [...choices.values()].sort((a,b)=>a.localeCompare(b))
+ }
+ function categoryPicker(value=''){
+   const list=categories()
+   return '<div class=picker><label>Category<select name=category><option value="">Uncategorized</option>'+
+     list.map(c=>'<option '+(categoryKey(c)===categoryKey(value)?'selected':'')+' value="'+esc(c)+'">'+esc(c)+'</option>').join('')+
+     '<option data-new value="">＋ Add new category</option></select></label>'+
+     '<label hidden>New category<input maxlength=120 disabled placeholder="Enter a category"></label><small role=status></small></div>'
+ }
+ function wireCategory(root){
+   const select=root.querySelector('[name=category]')
+   const box=select.closest('.picker')
+   const custom=box.querySelector('input')
+   const feedback=box.querySelector('small')
+   function validate(){
+     const title=custom.value.trim()
+     const existing=categories().find(c=>categoryKey(c)===categoryKey(title))
+     custom.setCustomValidity(title?'':'Enter a category name.')
+     feedback.textContent=existing?'Uses existing category: '+existing:''
+   }
+   custom.oninput=validate
+   select.onchange=()=>{
+     const creating=select.selectedOptions[0].hasAttribute('data-new')
+     custom.disabled=custom.closest('label').hidden=!creating
+     custom.required=creating
+     feedback.textContent=''
+     if(creating){validate();custom.focus()}
+   }
+   return ()=>{
+     if(custom.disabled)return select.value
+     validate()
+     if(!custom.reportValidity())return null
+     const title=custom.value.trim()
+     return categories().find(c=>categoryKey(c)===categoryKey(title))||title
+   }
+ }
  function review(h){
-   const history=data.history.filter(r=>r.house===h.id)
-   const log=history.map(r=>'<p>'+esc(new Date(r.created*1000).toLocaleString())+' · '+esc(r.actor)+'<br>'+JSON.parse(r.snapshot).map(g=>esc(g.name)+' '+esc(g.answer)).join(', ')+'<br>'+esc(r.note)+'</p>').join('')
-   return '<details><summary>History & notes ('+history.length+')</summary>'+log+'</details>'+
-    (editor()&&!h.archived?'<form data-override="'+h.id+'"><div class=row>'+roster(h).filter(g=>!g.archived).map(g=>
-     '<label>'+esc(g.name)+'<select required name="'+g.id+'"><option value="">Choose</option>'+['accepted','declined'].map(a=>'<option '+(a===g.answer?'selected':'')+'>'+a+'</option>').join('')+'</select></label>').join('')+
-     input('note','Admin note',history[0]?.note)+'<button>Override RSVP</button></div></form>':'')
+   const guest=roster(h)[0]
+   const history=data.history.filter(r=>r.house===h.id).sort((a,b)=>b.version-a.version)
+   const time=r=>'<time datetime="'+new Date(r.created*1000).toISOString()+'">'+esc(new Date(r.created*1000).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}))+'</time>'
+   const actor=r=>r.actor==='guest'?'Guest':'Editor · '+esc(r.actor.split('@')[0])
+   const timeline=history.map(r=>{
+     const answer=JSON.parse(r.snapshot).find(g=>g.id===guest.id)?.answer
+     return '<li><div><strong>'+(r.actor==='guest'?'RSVP submitted':'RSVP overridden')+'</strong><small>'+time(r)+' · '+actor(r)+'</small></div>'+
+       (['accepted','declined','pending'].includes(answer)?badge(answer):'')+'</li>'
+   }).join('')
+   const notes=history.filter(r=>r.note?.trim()).map(r=>'<li><small>'+time(r)+' · '+actor(r)+'</small><p>'+esc(r.note)+'</p></li>').join('')
+   const override=editor()&&!h.archived?'<form data-override="'+esc(h.id)+'"><h3>Update RSVP</h3><div class=row><label>Attendance<select required name="'+esc(guest.id)+'"><option value="">Choose</option>'+
+     ['accepted','declined'].map(a=>'<option value="'+a+'" '+(guest.answer===a?'selected':'')+'>'+a+'</option>').join('')+'</select></label>'+
+     '<label>Admin note<textarea rows=2 maxlength=1000 name=note placeholder="Reason for this correction"></textarea></label></div><button>Override RSVP</button></form>':''
+   return override+'<div class=records><h3>History</h3>'+(timeline?'<ol>'+timeline+'</ol>':'<p>No replies recorded yet.</p>')+
+     '<h3>Notes</h3>'+(notes?'<ul>'+notes+'</ul>':'<p>No notes yet.</p>')+'</div>'
+ }
+ function manageGuest(h,trigger,view){
+   const modal=document.createElement('dialog')
+   modal.view=view
+   modal.className='guestModal'
+   modal.setAttribute('aria-labelledby','guest-title')
+   modal.innerHTML='<div class=modalTop><div><h2 id=guest-title>'+esc(h.label)+'</h2>'+badge(roster(h)[0].answer)+'</div>'+
+     '<button autofocus type=button data-dismiss aria-label="Close guest details">×</button></div>'+
+     '<div class=modalBody><div role=alert></div>'+(editor()?'<h3>Guest details</h3>'+edit(h):'')+review(h)+'</div>'+
+     '<div class=modalFoot><button type=button data-dismiss>'+(editor()?'Cancel':'Close')+'</button></div>'
+   section.append(modal)
+   const save=modal.querySelector('[data-save]')
+   if(save)save.readCategory=wireCategory(save)
+   modal.querySelectorAll('[data-dismiss]').forEach(el=>el.onclick=()=>modal.close())
+   modal.onkeydown=e=>{
+     if(e.key!=='Tab')return
+     const controls=[...modal.querySelectorAll('button,input,textarea,select,summary')].filter(el=>!el.disabled&&el.getClientRects().length)
+     const first=controls[0],last=controls.at(-1)
+     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+   }
+   modal.onclose=()=>{
+     modal.remove()
+     if(trigger.isConnected)trigger.focus({preventScroll:true})
+   }
+   modal.showModal()
  }
  function mailbox(){
    const names=new Map(data.houses.map(h=>[h.id,h.label]))
@@ -342,8 +441,8 @@ export function client(guestCsv){
    section.querySelectorAll('input,select').forEach(el=>el.oninput=render)
    render()
  }
- function directory(){
-   section.innerHTML='<div class=row>'+input('search','Find a name, category or email')+'<label>Category<select name=categoryFilter><option value="">All categories</option>'+[...new Set(data.houses.map(h=>h.category).filter(Boolean))].sort().map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'</select></label><label>RSVP<select name=answer><option value="">All</option><option>accepted</option><option>declined</option><option>pending</option></select></label><label>Guests<select name=visibility><option value="0">Active</option><option value="1">Archived</option></select></label></div>'+
+ function directory(restore){
+   section.innerHTML='<div class=row>'+input('search','Find a name, category or email')+'<label>Category<select name=categoryFilter><option value="">All categories</option>'+categories().map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'</select></label><label>RSVP<select name=answer><option value="">All</option><option>accepted</option><option>declined</option><option>pending</option></select></label><label>Guests<select name=visibility><option value="0">Active</option><option value="1">Archived</option></select></label></div>'+
     (editor()?'<details class=new><summary>Add guest</summary>'+edit({})+'</details>':'')+'<div id=results></div>'
    section.querySelector('[name=answer]').value=filter
    section.querySelector('[name=search]').value=search
@@ -358,7 +457,7 @@ export function client(guestCsv){
      tools.innerHTML='<div class=commands><label><input type=checkbox data-all> <span></span></label>'+
        '<button type=button data-export>Export CSV</button><button type=button data-import>Import CSV</button></div>'+
        '<div class=selection hidden><strong></strong><button type=button data-category>Set category</button><button type=button data-archive>Archive</button><button type=button data-clear>Clear</button></div>'+
-       '<div class=categoryEdit hidden><label>New category<input maxlength=120 placeholder="Family, friends, colleagues…" list=savedCategories></label><datalist id=savedCategories>'+[...new Set(data.houses.map(h=>h.category).filter(Boolean))].map(c=>'<option value="'+esc(c)+'"></option>').join('')+'</datalist><button data-set>Apply</button><button data-close>Cancel</button></div>'+
+       '<div class=categoryEdit hidden>'+categoryPicker()+'<button data-set>Apply</button><button data-close>Cancel</button></div>'+
        '<details class=upload hidden><summary>Import guests</summary><p>Choose a UTF-8 CSV with up to 500 guests. Match by full name and email, including archived guests. Attendance and visibility are ignored. New guests start as pending.</p>'+
        '<div class=commands><button type=button data-template>Download template</button><input aria-label="Choose guest CSV" type=file accept=".csv,text/csv"></div>'+
        '<div role=status class=report></div><div class=sample></div><button data-apply disabled>Import guests</button><button data-cancel>Cancel</button></details>'
@@ -473,27 +572,29 @@ export function client(guestCsv){
      }
      const targets=()=>visible.filter(h=>selected.has(h.id)).map(h=>({id:h.id,version:h.version}))
      const panel=tools.querySelector('.categoryEdit')
-     const category=panel.querySelector('input')
+     const pickCategory=wireCategory(panel)
+     const category=panel.querySelector('select')
      control('category').onclick=()=>{
        panel.hidden=false
-       category.value=''
+       category.selectedIndex=0
+       category.onchange()
        category.focus()
      }
      control('close').onclick=()=>{panel.hidden=true;control('category').focus()}
-     category.onkeydown=e=>{
+     panel.onkeydown=e=>{
        if(e.key==='Enter'){e.preventDefault();control('set').click()}
        if(e.key==='Escape')control('close').click()
      }
      control('set').onclick=()=>{
-       if(category.value.trim())perform('category',targets(),category.value.trim())
-       else category.focus()
+       const value=pickCategory()
+       if(value!==null)perform('category',targets(),value)
      }
      control('archive').onclick=()=>{
        const action=archived()?'restore':'archive'
        if(confirm((archived()?'Restore ':'Archive ')+selected.size+' guests? Replies are preserved. Archived guests cannot respond until restored.'))perform(action,targets())
      }
    }
-   if(manage)wireTools()
+   if(manage){wireTools();const create=section.querySelector('[data-save]');create.readCategory=wireCategory(create)}
    let current=1,sort='label',ascending=true
    const pager=document.createElement('div')
    pager.className='paging'
@@ -501,10 +602,21 @@ export function client(guestCsv){
    const results=section.querySelector('#results')
    results.after(pager)
    const size=pager.querySelector('select')
+   if(restore){
+     size.value=restore.size
+     sort=restore.sort
+     ascending=restore.ascending
+     for(const [key,v] of Object.entries(restore.filters)){
+       const control=section.querySelector('[name='+key+']')
+       control.value=v
+       if(control.selectedIndex===-1)control.selectedIndex=0
+     }
+   }
    const prev=pager.querySelector('[data-prev]')
    const next=pager.querySelector('[data-next]')
    const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'})
    function draw(){
+     current=Math.min(current,Math.max(1,Math.ceil(visible.length/Number(size.value))))
      const start=(current-1)*Number(size.value)
      const slice=visible.slice(start,start+Number(size.value))
      pager.querySelector('span').textContent=visible.length?(start+1)+'–'+(start+slice.length)+' of '+visible.length:'0 guests'
@@ -519,10 +631,8 @@ export function client(guestCsv){
        results.querySelector('[data-sort='+sort+']').focus()
      })
      results.querySelectorAll('[data-open]').forEach(button=>button.onclick=()=>{
-       const row=document.getElementById(button.getAttribute('aria-controls'))
-       row.hidden=!row.hidden
-       button.setAttribute('aria-expanded',String(!row.hidden))
-       button.textContent=row.hidden?(manage?'Manage':'Details'):'Close'
+       const filters=Object.fromEntries(['search','categoryFilter','visibility','answer'].map(k=>[k,value(k)]))
+       manageGuest(visible.find(h=>h.id===button.dataset.open),button,{filters,sort,ascending,current,size:size.value})
      })
      results.querySelectorAll('[data-pick]').forEach(box=>box.onchange=()=>{
        if(box.checked)selected.add(box.dataset.pick)
@@ -540,11 +650,12 @@ export function client(guestCsv){
    next.onclick=()=>{current++;draw()}
    size.onchange=()=>{current=1;draw()}
    function render(){
-     current=1
+     current=restore?.current||1
+     restore=null
      selected.clear()
      visible=data.houses.filter(h=>String(h.archived)===value('visibility')&&
        [h.label,h.email,h.category].join(' ').toLowerCase().includes(value('search').trim().toLowerCase())&&
-       (!value('categoryFilter')||h.category===value('categoryFilter'))&&
+       (!value('categoryFilter')||categoryKey(h.category)===categoryKey(value('categoryFilter')))&&
        (!value('answer')||people.get(h.id)?.answer===value('answer')))
      order()
    }
@@ -563,18 +674,42 @@ export function client(guestCsv){
  section.onsubmit=e=>{
    e.preventDefault()
    const f=e.target,id=f.dataset.save
-   if(f.dataset.override)return run(async()=>{
+   const modal=f.closest('dialog')
+   const perform=modal?async fn=>{
+     const error=modal.querySelector('[role=alert]')
+     error.textContent=''
+     const button=e.submitter||f.querySelector('button')
+     if(button.disabled)return
+     button.disabled=true
+     try{
+       await fn()
+       modal.close()
+       if(page!=='Guests')return
+       data=await api('data')
+       if(page!=='Guests')return
+       directory(modal.view)
+       const trigger=Array.from(section.querySelectorAll('[data-open]')).find(b=>b.dataset.open===(id||f.dataset.override))
+       ;(trigger||section.querySelector('[name=search]'))?.focus({preventScroll:true})
+     }catch(err){
+       if(modal.open){error.textContent=err.message;error.scrollIntoView({block:'nearest'})}
+       else message.textContent=err.message
+     }finally{button.disabled=false}
+   }:run
+   if(f.dataset.override)return perform(async()=>{
      const {id,version}=data.houses.find(h=>h.id===f.dataset.override)
      const {note,...fields}=read(f)
      await api('override',{id,version,note,answers:Object.entries(fields).map(([id,answer])=>({id,answer}))})
      message.textContent='Response saved.'
    })
-   run(async()=>{
-     await api('save',{...read(f),id,version:data.houses.find(h=>h.id===id)?.version})
+   const category=f.readCategory()
+   if(category===null)return
+   perform(async()=>{
+     await api('save',{...read(f),category,id,version:data.houses.find(h=>h.id===id)?.version})
      message.textContent='Guest saved.'
    })
  }
  async function show(){
+   section.querySelector('dialog[open]')?.close()
    if(location.hash==='#RSVPs')history.replaceState(null,'',location.pathname+'#Guests')
    page=pages.find(p=>encodeURIComponent(p)===location.hash.slice(1))||pages[0]
    document.querySelector('nav').innerHTML=pages.map((p,i)=>'<a '+(p===page?'aria-current="page"':'')+' href="#'+encodeURIComponent(p)+'"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"></path></svg>'+(p==='Guests'?'Guests &amp; RSVPs':p)+'</a>').join('')

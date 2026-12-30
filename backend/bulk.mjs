@@ -1,3 +1,4 @@
+import {canonicalCategory} from './guests.mjs'
 import {guestCsv} from './csv.mjs'
 import {check} from './auth.mjs'
 import {scope} from './db.mjs'
@@ -26,9 +27,12 @@ export async function bulk(env,b,actor){
      seen.add(key)
      return {...g,id:crypto.randomUUID(),guest:crypto.randomUUID()}
    })
-   const existing=await q('SELECT label name,email,version FROM households WHERE event=?').all()
+   const existing=await q('SELECT label name,email,version,category FROM households WHERE event=? ORDER BY category').all()
    check(!existing.results.some(g=>seen.has(csv.key(g))),409)
    // Recheck guest identity inside the write transaction to catch concurrent imports.
+   const reuse=canonicalCategory()
+   for(const g of existing.results)reuse(g.category)
+   for(const g of rows)g.category=reuse(g.category)
    const versions=existing.results.reduce((sum,h)=>sum+h.version,0)
    const payload=JSON.stringify(rows)
    ops.push(q(`INSERT INTO households(event,id,label,email,category,archived)
@@ -43,12 +47,16 @@ export async function bulk(env,b,actor){
    })
    const category=mode==='category'
    if(category)check(typeof b.category==='string'&&b.category.trim()&&b.category.length<=120)
+   const reuse=canonicalCategory()
+   if(category){
+     for(const g of (await q("SELECT DISTINCT category FROM households WHERE event=? ORDER BY category").all()).results)reuse(g.category)
+   }
    const assignment=category?'category=?':'archived=?,token=NULL,nonce=NULL,code_hash=NULL'
    ops.push(env.DB.prepare(`UPDATE households SET version=version+1,${assignment}
      WHERE event=? AND archived=? AND id IN (
        SELECT s.house FROM json_each(?) j JOIN households h ON h.event=? AND h.id=j.value->>'id'
        JOIN solo s ON s.event=h.event AND s.house=h.id WHERE h.version=j.value->>'version')`)
-     .bind(category?b.category.trim():Number(mode==='archive'),env.EVENT,Number(mode==='restore'),JSON.stringify(rows),env.EVENT),
+     .bind(category?reuse(b.category):Number(mode==='archive'),env.EVENT,Number(mode==='restore'),JSON.stringify(rows),env.EVENT),
      ...expectCount(env,rows.length))
  }
  ops.push(q("INSERT INTO audit(event,actor,action,entity) SELECT ?,?,?,value->>'id' FROM json_each(?)",

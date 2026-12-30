@@ -13,13 +13,26 @@ export async function list(env){
    q('SELECT g.* FROM guests g JOIN solo s ON g.event=s.event AND g.id=s.id WHERE g.event=?'),q('SELECT * FROM history WHERE event=? ORDER BY version DESC')])
  return {houses:houses.results,guests:guests.results,history:history.results}
 }
+export function canonicalCategory(){
+ const known=new Map()
+ return raw=>{
+   const label=field(raw)
+   check(!/[\x00-\x1f\x7f]/.test(label))
+   const key=label.normalize('NFC').toLowerCase()
+   if(!known.has(key))known.set(key,label)
+   return known.get(key)
+ }
+}
 export async function save(env,b,actor){
  const {q,guard,audit}=scope(env)
  const id=b.id?field(b.id):crypto.randomUUID()
  check(!('guests' in b||'companion' in b||'others' in b))
  const name=field(b.name,100,true)
  const diet=field(b.diet??'',300)
- const args=[name,field(b.email,254),field(b.category),Number(!!b.archived)]
+ const category=canonicalCategory()
+ const groups=(await q("SELECT DISTINCT category FROM households WHERE event=? ORDER BY category").all()).results
+ for(const g of groups)category(g.category)
+ const args=[name,field(b.email,254),category(b.category),Number(!!b.archived)]
  check(!args[1]||/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(args[1]))
  if(b.id)check(await q('SELECT id FROM solo WHERE event=? AND house=?',id).first(),409)
  const ops=b.id?[env.DB.prepare('UPDATE households SET label=?,email=?,category=?,archived=?,version=version+1,token=NULL,nonce=NULL,code_hash=NULL WHERE id=? AND version=? AND event=?').bind(...args,id,b.version,env.EVENT),...guard()]:
