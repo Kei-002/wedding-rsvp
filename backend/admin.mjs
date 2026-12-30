@@ -267,7 +267,8 @@ body:has(.guestModal[open]){overflow:hidden}
 .modalBody .row{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px}
 .modalBody .row>*{min-width:0}
 .modalBody .row :is(input,select,textarea),.picker :is(select,input){width:100%;min-width:0}
-.modalBody textarea{resize:vertical;font:inherit;padding:10px;border:1px solid #ddd1cc;border-radius:10px}
+.modalBody [data-override] :is(select,textarea){height:46px;min-height:46px;font:normal 15px/22px system-ui;padding:11px 14px;border:1px solid #ded8d5;border-radius:10px}
+.modalBody textarea{resize:vertical}
 .modalBody [role=alert]:not(:empty){background:#fff0d2;color:#71293d;padding:12px;margin-bottom:12px}
 .picker label[hidden]{display:none}
 .picker label+label{margin-top:8px}
@@ -278,7 +279,7 @@ body:has(.guestModal[open]){overflow:hidden}
 .records ul li{background:#fbf4f1;border-radius:12px;padding:12px;margin-top:10px}
 .records ul p{white-space:pre-wrap;margin:5px 0 0;color:#36262a}
 .guestModal :focus-visible{outline:3px solid #ab5269;outline-offset:2px}
-@media(max-width:620px){.modalBody .row{grid-template-columns:1fr}.modalBody,.modalTop{padding:16px}.modalTop h2{font-size:24px}.guestModal{width:96vw;max-width:96vw;max-height:94dvh}.modalFoot{padding:8px 16px}.guestModal input,.guestModal select{font-size:16px}}
+@media(max-width:620px){.modalBody .row{grid-template-columns:1fr}.modalBody,.modalTop{padding:16px}.modalTop h2{font-size:24px}.guestModal{width:96vw;max-width:96vw;max-height:94dvh}.modalFoot{padding:8px 16px}.guestModal input,.guestModal select,.modalBody [data-override] textarea{font-size:16px}}
 </style><header><h1><span>♡</span> Wedding desk</h1><nav></nav></header><main><div role=status id=message></div><div class=top></div><section></section></main>
 <script type=module src="/admin/app.js"></script></html>`
 export function client(guestCsv){
@@ -385,7 +386,7 @@ export function client(guestCsv){
    const notes=history.filter(r=>r.note?.trim()).map(r=>'<li><small>'+time(r)+' · '+actor(r)+'</small><p>'+esc(r.note)+'</p></li>').join('')
    const override=editor()&&!h.archived?'<form data-override="'+esc(h.id)+'"><h3>Update RSVP</h3><div class=row><label>Attendance<select required name="'+esc(guest.id)+'"><option value="">Choose</option>'+
      ['accepted','declined'].map(a=>'<option value="'+a+'" '+(guest.answer===a?'selected':'')+'>'+a+'</option>').join('')+'</select></label>'+
-     '<label>Admin note<textarea rows=2 maxlength=1000 name=note placeholder="Reason for this correction"></textarea></label></div><button>Override RSVP</button></form>':''
+     '<label>Admin note<textarea rows=1 maxlength=1000 name=note placeholder="Reason for this correction"></textarea></label></div><button>Override RSVP</button></form>':''
    return override+'<div class=records><h3>History</h3>'+(timeline?'<ol>'+timeline+'</ol>':'<p>No replies recorded yet.</p>')+
      '<h3>Notes</h3>'+(notes?'<ul>'+notes+'</ul>':'<p>No notes yet.</p>')+'</div>'
  }
@@ -412,6 +413,11 @@ export function client(guestCsv){
    modal.onclose=()=>{
      modal.remove()
      if(trigger.isConnected)trigger.focus({preventScroll:true})
+   }
+   const note=modal.querySelector('textarea')
+   if(note)note.oninput=()=>{
+     note.style.height='46px'
+     note.style.height=Math.min(180,note.scrollHeight+2)+'px'
    }
    modal.showModal()
  }
