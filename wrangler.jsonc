@@ -25,5 +25,6 @@
         "database_name": "wedding-rsvp-preview"
       }
     ]
-  }
+  },
+  "keep_names": false
 }
