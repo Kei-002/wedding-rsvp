@@ -29,6 +29,7 @@ export function connect(form:HTMLFormElement,token=''){
   }
   reset.onclick=()=>{
     privateLink=false
+    reset.textContent='Search another name'
     history.replaceState(null,'',location.pathname+location.search+'#rsvp')
     version=undefined
     form.reset()
@@ -39,7 +40,10 @@ export function connect(form:HTMLFormElement,token=''){
   }
   form.oninput=()=>{status.textContent='';form.classList.remove('has-error')}
   async function send(){
-    if(submit.hidden||submit.disabled||!form.reportValidity())return
+    if(submit.hidden||submit.disabled)return
+    name.value=name.value.trim()
+    code.value=code.value.trim()
+    if(!form.reportValidity())return
     const saving=version!==undefined
     const answer=new FormData(form).get('attendance')==='accepted'?'accepted':'declined'
     const identity=privateLink?{token}:{name:name.value.trim(),code:code.value.trim()}
@@ -63,7 +67,7 @@ export function connect(form:HTMLFormElement,token=''){
         if(!result.saved)throw Error()
         stage('saved')
         status.textContent=answer==='accepted'?'Thank you! We’ll see you there.':'Thank you for letting us know. We’ll miss you!'
-        reset.textContent='Reply for another guest'
+        reset.textContent='Return to name search'
         email.value=code.value=''
       }
     }catch(error){

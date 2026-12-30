@@ -287,9 +287,10 @@ export function client(){
    const t=e.target
    if(t.dataset.link)run(async()=>{
      const {id,version}=data.houses.find(h=>h.id===t.dataset.link)
+     if(data.houses.find(h=>h.id===id).linked&&!confirm('Replace the previous link and code for this guest?'))return
      const {token,code}=await api('link',{id,version})
      const url=location.origin+'/#invite='+token+'\nInvitation code: '+code.match(/.{4}/g).join('-')
-     try{await navigator.clipboard.writeText(url);message.textContent='Private link and code copied.'}catch{message.textContent='Copy this private invitation '+url}
+     try{await navigator.clipboard.writeText(url);message.textContent='Private link and code copied.'}catch{prompt('Copy the private link and code for this guest',url.replace('\n','  '))}
    })
  }
  section.onsubmit=e=>{

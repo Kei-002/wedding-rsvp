@@ -18,3 +18,14 @@ Use Node 24 SQLite for disposable two-event tests. Check authorization, conflict
 
 ## Capture rehearsal
 Apply 003 after 002. Configure a one-minute cron on a disposable preview only. One claim per tick per event, 120-second lease, 60-second minimum spacing, MAX_ATTEMPTS defaults to four. Only explicit safe retry results back off with jitter and retryAfter seconds. Unknown sends await signed evidence, never replay automatically. CAPTURE_SECRET signs raw JSON with SHA256 HMAC (hex signature header), message equals job ID. Use a dedicated preview secret. Only example.invalid is accepted. Invitation and reminder text assumes private links shared separately. Before production select a provider, implement its signing and reconciliation contract, verify recipient consent and link handling, review quotas and rehearse in D1.
+
+## Individual invitation checkpoint
+
+Apply migrations 001 through 005 in sequence on a disposable preview. Keep the original invitation table for versioning, link rotation, history and mail references. The solo view permits one active named guest per invitation. Inspect existing data before rollout using the following read-only query.
+
+    SELECT h.event,h.id FROM households h WHERE h.archived=0
+      AND NOT EXISTS(SELECT 1 FROM solo s WHERE s.event=h.event AND s.house=h.id);
+
+Resolve any results manually on a copy before release. Multi-person records remain preserved and are excluded from individual lookup, the active admin roster, new campaigns and attendance totals. Review queued legacy messages separately before enabling any provider. Do not automatically split contact details or copy credentials. Old solo links still work. Code lookup requires issuing a new link and code for records without a code hash.
+
+Use Guests to save a single full name and optional contact details. Create and copy the private invitation once. Share its link privately or distribute the individual code with the shared invitation. Replacing credentials or saving the guest invalidates the earlier credentials. Names alone never authorize a reply. Codes are random 12-digit hex strings stored hashed. Public lookup requires normalized exact name plus code and allows 30 attempts per source per minute per event. Use trusted ingress for the client IP. Both methods authorize the first answer only. Admin can override a saved response. The optional address belongs only to the receipt job. Capture-only scheduling still applies. No migration was run against real data.
