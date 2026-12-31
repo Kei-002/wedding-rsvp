@@ -305,6 +305,10 @@ body:has(.guestModal[open]){overflow:hidden}
 .records ul p{white-space:pre-wrap;margin:5px 0 0;color:#36262a}
 .guestModal :focus-visible{outline:3px solid #ab5269;outline-offset:2px}
 @media(max-width:620px){.modalBody .row{grid-template-columns:1fr}.modalBody,.modalTop{padding:16px}.modalTop h2{font-size:24px}.guestModal{width:96vw;max-width:96vw;max-height:94dvh}.modalFoot{padding:8px 16px}.guestModal input,.guestModal select,.modalBody [data-override] textarea{font-size:16px}}
+.reviewOptions{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end;margin:18px 0 8px}
+.reviewOptions :is(input,select,button){width:100%;min-width:0}
+.reviewOptions label{min-width:0}
+.review [role=status]{color:#853e38}
 </style><header><h1><span>♡</span> Wedding desk</h1><nav></nav></header><main><div role=status id=message></div><div class=top></div><section></section></main>
 <script type=module src="/admin/app.js"></script></html>`
 export function client(guestCsv){
@@ -759,9 +763,59 @@ export function client(guestCsv){
    }
    if(page==='Unlisted RSVPs'){
      const reviews=await api('review')
-     section.innerHTML='<p>These names had no unique match. Review them before adding them to the guest list. They are excluded from attendance totals.</p>'+
-       (reviews.map(row=>'<article class=person><div><strong>'+esc(row.name)+'</strong><p>'+esc(row.email||'No email supplied')+'</p><small>'+
-       esc(new Date(row.received*1000).toLocaleString())+'</small></div>'+badge(row.answer)+'</article>').join('')||'<p>No replies to review.</p>')
+     const active=data.houses.filter(h=>!h.archived)
+     section.innerHTML='<p>Review each reply before counting it. Matching keeps the listed name and contact details.</p>'+
+       (reviews.map(row=>'<article class="review"><div class=between><strong>'+esc(row.name)+'</strong>'+badge(row.answer)+'</div><p>'+esc(row.email||'No email supplied')+'</p><small>'+
+       esc(new Date(row.received*1000).toLocaleString())+'</small></article>').join('')||'<p>No replies to review.</p>')
+     if(!editor())return
+     section.querySelectorAll('.review').forEach((card,i)=>{
+       const row=reviews[i]
+       card.insertAdjacentHTML('beforeend','<div class=reviewOptions><button type=button>Approve as new guest</button><label>Search existing guests<input type=search placeholder="Name or email"></label><label>Match to<select></select></label><button type=button>Match guest</button></div><p role=status></p>')
+       const [add,match]=card.querySelectorAll('button')
+       const normalizeName=value=>value.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase()
+       const duplicate=active.some(h=>normalizeName(h.label)===normalizeName(row.name))
+       add.disabled=duplicate
+       if(duplicate){
+         add.textContent='Name already listed'
+         add.title='Match the reply to a listed guest to avoid a duplicate.'
+       }
+       const search=card.querySelector('input'), select=card.querySelector('select')
+       const note=card.querySelector('[role=status]')
+       function options(){
+         const term=search.value.trim().toLowerCase()
+         select.replaceChildren(new Option('Choose a guest',''))
+         for(const h of active){
+           const label=[h.label,h.email,h.category,roster(h)[0].answer].filter(Boolean).join(' · ')
+           if(label.toLowerCase().includes(term))select.add(new Option(label,h.id))
+         }
+         match.disabled=true
+         note.textContent=select.length===1?'No matching guests.':''
+       }
+       search.oninput=options
+       options()
+       select.onchange=()=>{
+         const h=active.find(item=>item.id===select.value)
+         const conflict=h&&roster(h)[0].answer!=='pending'&&roster(h)[0].answer!==row.answer
+         match.disabled=!h||conflict
+         note.textContent=conflict?'This guest has a different reply. Review it in Guests & RSVPs first.':''
+       }
+       async function resolve(h){
+         const prompt=h?'Apply '+row.answer+' from '+row.name+' to '+[h.label,h.email,h.category].filter(Boolean).join(' · ')+'?':'Add '+row.name+' as a new guest with RSVP '+row.answer+'?'
+         if(!confirm(prompt))return
+         add.disabled=match.disabled=true
+         try{
+           await api('review',{review:row,action:h?'match':'add',house:h?.id,version:h?.version})
+           await show()
+           message.textContent=(h?h.label:row.name)+' saved in Guests & RSVPs.'
+         }catch(error){
+           note.textContent=error.message
+           add.disabled=duplicate
+           match.disabled=!select.value
+         }
+       }
+       add.onclick=()=>resolve()
+       match.onclick=()=>resolve(active.find(h=>h.id===select.value))
+     })
      return
    }
    if(page==='Guests')return directory()

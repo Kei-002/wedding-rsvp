@@ -58,7 +58,7 @@ async function ensureInbox(env) {
 }
 export async function reviewList(env) {
  await ensureInbox(env)
- return (await scope(env).q('SELECT name,answer,email,received FROM rsvp_review WHERE event=? ORDER BY received DESC').all()).results
+ return (await scope(env).q('SELECT rowid AS ticket,name,answer,email,received FROM rsvp_review WHERE event=? ORDER BY received DESC').all()).results
 }
 
 export async function findGuest(env,b,source,direct=false){
@@ -104,3 +104,38 @@ export async function findGuest(env,b,source,direct=false){
  return reply(env,b,'guest',guest)
 }
 
+
+// Claim the reviewed submission and record the attendance in one D1 transaction.
+export async function resolveReview(env,body,actor) {
+ const {q,guard,audit}=scope(env)
+ const {ticket,received,name,email,answer}=body.review??{}
+ check(Number.isSafeInteger(ticket)&&Number.isSafeInteger(received))
+ check(['accepted','declined'].includes(answer))
+ const claim=q('DELETE FROM rsvp_review WHERE event=? AND rowid=? AND received=? AND name=? AND email=? AND answer=?',
+   ticket,received,field(name,100,true),field(email,254),answer)
+ const ops=[claim,...guard()]
+ let house,guest,version
+ if(body.action==='add'){
+   const existing=await q('SELECT name FROM guests WHERE event=? AND archived=0').all()
+   check(!existing.results.some(g=>normalize(g.name)===normalize(name)),409)
+   house=crypto.randomUUID()
+   guest={id:crypto.randomUUID(),name,answer,companion:0}
+   version=2
+   ops.push(q(`INSERT INTO households(event,id,label,email,category,archived,version)
+     VALUES(?,?,?,?,'Unlisted',0,2)`,house,name,email),
+     q('INSERT INTO guests(event,house,id,name,answer,diet,archived,companion) VALUES(?,?,?,?,?,? ,0,0)',house,guest.id,name,answer,''))
+ }else{
+   check(body.action==='match'&&Number.isSafeInteger(body.version))
+   house=field(body.house,120,true)
+   guest=await q('SELECT id,name,answer,0 AS companion FROM solo WHERE event=? AND house=?',house).first()
+   check(guest&&(guest.answer==='pending'||guest.answer===answer),409)
+   version=body.version+1
+   ops.push(q('UPDATE households SET version=version+1 WHERE event=? AND id=? AND archived=0 AND version=?',house,body.version),...guard(),
+     env.DB.prepare("UPDATE guests SET answer=? WHERE event=? AND house=? AND id=? AND archived=0 AND answer IN ('pending',?)").bind(answer,env.EVENT,house,guest.id,answer),...guard())
+   guest.answer=answer
+ }
+ ops.push(q('INSERT INTO history(event,house,version,actor,snapshot,note) VALUES(?,?,?,?,?,?)',
+   house,version,actor,JSON.stringify([guest]),'Unlisted RSVP: '+name),audit(actor,'review-'+body.action,house))
+ await env.DB.batch(ops)
+ return {id:house}
+}

@@ -2,7 +2,7 @@ import {guestCsv} from './csv.mjs'
 import {bulk} from './bulk.mjs'
 import {campaign,tick,webhook} from './mail.mjs'
 import {save,list} from './guests.mjs'
-import {reply,findGuest,reviewList} from './rsvp.mjs'
+import {reply,findGuest,reviewList,resolveReview} from './rsvp.mjs'
 import {identity,check} from './auth.mjs'
 import {scope} from './db.mjs'
 import {shell,client} from './admin.mjs'
@@ -46,6 +46,7 @@ export async function handle(req,env,authenticate=identity){
        return json({ok:true})
      }
      if(path==='/admin/override')return json(await reply(env,body,actor))
+     if(path==='/admin/review')return json(await resolveReview(env,body,actor))
      if(path==='/admin/save')return json(await save(env,body,actor))
    }
    check(false,404)

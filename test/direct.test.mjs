@@ -15,3 +15,32 @@ test('direct replies match invited guests and isolate unlisted replies for revie
   assert.equal(rows[0].name,'New Guest')
   assert.equal(env.db.prepare('SELECT count(*) n FROM accepted').get().n,1)
 })
+
+test('review approval counts a new guest once and prevents replay',async()=>{
+  const {env}=await invite()
+  await call(env,'api/respond',{name:'Extra Guest',answer:'accepted'},null)
+  const [review]=await (await call(env,'admin/review')).json()
+  const body={review,action:'add'}
+  assert.equal((await call(env,'admin/review',body,'viewer')).status,403)
+  assert.equal((await call(env,'admin/review',body)).status,200)
+  assert.equal((await call(env,'admin/review',body)).status,409)
+  assert.equal(env.db.prepare('SELECT count(*) n FROM accepted').get().n,1)
+  assert.deepEqual(await (await call(env,'admin/review')).json(),[])
+})
+
+test('match preserves listed identity and rejects stale or conflicting replies',async()=>{
+  const {env,id}=await invite()
+  const send=answer=>call(env,'api/respond',{name:'Jaimie Test',answer},null)
+  await send('declined')
+  const [review]=await (await call(env,'admin/review')).json()
+  const match={review,action:'match',house:id,version:1}
+  assert.equal((await call(env,'admin/review',{...match,version:0})).status,409)
+  assert.equal((await call(env,'admin/review',match)).status,200)
+  const guest=env.db.prepare('SELECT name,answer FROM guests WHERE house=?').get(id)
+  assert.equal(guest.name,'Jamie <Test>')
+  assert.equal(guest.answer,'declined')
+  await send('accepted')
+  const [other]=await (await call(env,'admin/review')).json()
+  assert.equal((await call(env,'admin/review',{...match,review:other,version:2})).status,409)
+  assert.equal((await (await call(env,'admin/review')).json()).length,1)
+})
