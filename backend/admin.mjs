@@ -309,7 +309,7 @@ body:has(.guestModal[open]){overflow:hidden}
 <script type=module src="/admin/app.js"></script></html>`
 export function client(guestCsv){
  const csv=guestCsv()
- const pages=['Dashboard','Guests','Email']
+ const pages=['Dashboard','Guests','Email','Unlisted RSVPs']
  const section=document.querySelector('section'), message=document.querySelector('#message')
  const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
  let data,page
@@ -318,7 +318,7 @@ export function client(guestCsv){
    if(!res.ok)throw Error(res.status===413?'File is too large. Split it into smaller files.':res.status===409&&path==='bulk'?'The list changed or a duplicate was found. Refresh and review the selection.':res.status===409?'Changed elsewhere. Refresh before editing.':'Request rejected. Check fields and permissions.')
    return res.json()
  }
- const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M16 21v-2a6 6 0 0 0-12 0v2 M10 3a4 4 0 1 0 .01 0 M16 4q6 4 0 8 M18 15q4 1 4 6','M2 5h20v14H2z M2 6l10 8 10-8']
+ const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M16 21v-2a6 6 0 0 0-12 0v2 M10 3a4 4 0 1 0 .01 0 M16 4q6 4 0 8 M18 15q4 1 4 6','M2 5h20v14H2z M2 6l10 8 10-8','M4 4h16v16H4z M8 9h8 M8 14h6']
  const badge=a=>'<span class="badge '+esc(a)+'">'+esc(a)+'</span>'
  function dashboard(){
    const active=new Set(data.houses.filter(h=>!h.archived).map(h=>h.id))
@@ -755,6 +755,13 @@ export function client(guestCsv){
        if(mail&&confirm('Queue for eligible guests?'))run(()=>api('mail',{template:mail,request:crypto.randomUUID()}))
        if(retry)run(()=>api('retry',{id:retry}))
      }
+     return
+   }
+   if(page==='Unlisted RSVPs'){
+     const reviews=await api('review')
+     section.innerHTML='<p>These names had no unique match. Review them before adding them to the guest list. They are excluded from attendance totals.</p>'+
+       (reviews.map(row=>'<article class=person><div><strong>'+esc(row.name)+'</strong><p>'+esc(row.email||'No email supplied')+'</p><small>'+
+       esc(new Date(row.received*1000).toLocaleString())+'</small></div>'+badge(row.answer)+'</article>').join('')||'<p>No replies to review.</p>')
      return
    }
    if(page==='Guests')return directory()

@@ -2,7 +2,7 @@ import {guestCsv} from './csv.mjs'
 import {bulk} from './bulk.mjs'
 import {campaign,tick,webhook} from './mail.mjs'
 import {save,list} from './guests.mjs'
-import {reply,findGuest} from './rsvp.mjs'
+import {reply,findGuest,reviewList} from './rsvp.mjs'
 import {identity,check} from './auth.mjs'
 import {scope} from './db.mjs'
 import {shell,client} from './admin.mjs'
@@ -26,6 +26,7 @@ export async function handle(req,env,authenticate=identity){
      try{body=JSON.parse(raw)}catch{check(false)}
      check(body&&typeof body==='object'&&!('event' in body))
    }
+   if(post&&path==='/api/respond')return json(await findGuest(env,body,req.headers.get('cf-connecting-ip'),true))
    if(post&&path==='/api/find')return json(await findGuest(env,body,req.headers.get('cf-connecting-ip')))
    if(path.startsWith('/api/'))check(false,404)
    const actor=await authenticate(req,env)
@@ -35,6 +36,7 @@ export async function handle(req,env,authenticate=identity){
    if(!post){
      if(path==='/admin'||path==='/admin/')return send(shell,'text/html')
      if(path==='/admin/app.js')return send('('+client.toString()+')('+guestCsv.toString()+')','text/javascript')
+     if(path==='/admin/review')return json(await reviewList(env))
      if(path==='/admin/data')return json({...member,jobs:(await q('SELECT id,house,template,state,delivery,attempts,due,error FROM email_jobs WHERE event=?').all()).results,...await list(env)})
    }else{
      if(path==='/admin/bulk')return json(await bulk(env,body,actor))

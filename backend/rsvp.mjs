@@ -48,7 +48,20 @@ export async function reply(env,b,actor='guest',match=null){
 
 // Public invitations only expose the submitted name, never the roster or notes.
 const normalize=s=>s.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase()
-export async function findGuest(env,b,source){
+// Existing D1 databases were provisioned manually. Bootstrap this additive
+// review inbox on first use, independently of the invitation roster.
+async function ensureInbox(env) {
+ await env.DB.prepare(`CREATE TABLE IF NOT EXISTS rsvp_review(
+   event TEXT NOT NULL REFERENCES events(id), name TEXT NOT NULL, answer TEXT NOT NULL,
+   email TEXT NOT NULL, received INTEGER NOT NULL DEFAULT (unixepoch()),
+   PRIMARY KEY(event,name,email,answer))`).all()
+}
+export async function reviewList(env) {
+ await ensureInbox(env)
+ return (await scope(env).q('SELECT name,answer,email,received FROM rsvp_review WHERE event=? ORDER BY received DESC').all()).results
+}
+
+export async function findGuest(env,b,source,direct=false){
  const {q}=scope(env)
  const minute=Math.floor(Date.now()/60000)
  const key=await digest(source||'local')
@@ -65,6 +78,21 @@ export async function findGuest(env,b,source){
    FROM solo g JOIN households h ON h.event=g.event AND h.id=g.house
    JOIN events e ON e.id=g.event WHERE g.event=? AND h.archived=0`).all()
  const matches=rows.results.filter(g=>normalize(g.name)===name)
+ if(direct){
+   check(['accepted','declined'].includes(b.answer))
+   check(Object.keys(b).every(k=>['name','answer','receipt'].includes(k)))
+   if(matches.length!==1){
+     const event=await q('SELECT deadline FROM events WHERE id=?').first()
+     check(event && Date.now()<event.deadline*1000,410)
+     const email=field(b.receipt??'',254)
+     check(!email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),406)
+     await ensureInbox(env)
+     await q('INSERT INTO rsvp_review(event,name,answer,email) VALUES(?,?,?,?) ON CONFLICT DO NOTHING',
+       field(b.name,100,true),b.answer,email).all()
+     return {saved:true,review:true}
+   }
+   b.version=matches[0].version
+ }
  check(matches.length===1,404)
  const guest=matches[0]
  check(Date.now()<guest.deadline*1000,410)
