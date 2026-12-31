@@ -107,3 +107,69 @@
   .falling-petals span { animation: none; top: var(--x); opacity: .18; transform: rotate(38deg); }
   .falling-petals span:nth-child(even) { top: calc(100% - var(--x)); }
 }
+
+/* Companion sprays share the existing scroll observer and stroke timing. */
+.invitation :is(.countdown,.details,.timeline-section,.story,.gallery-section,.keepsakes,.entourage-section,.attire-section,.location-section,.faq-section,.rsvp-section) {
+  position:relative;
+  isolation:isolate;
+  overflow:clip;
+}
+.invitation .section-spray {
+  position:absolute;
+  pointer-events:none;
+  z-index:-1;
+  width:clamp(155px,23vw,350px);
+  aspect-ratio:5/6;
+  background:var(--clay);
+  opacity:.19;
+  mask:var(--art) center / contain no-repeat;
+  -webkit-mask:var(--art) center / contain no-repeat;
+}
+.invitation .section-spray.gold {background:#e3c39c;opacity:.26}
+.section-spray.left {left:-4%;rotate:-16deg}
+.section-spray.right {right:-4%;scale:-1 1;rotate:14deg}
+.section-spray.high {top:-22px}
+.section-spray.low {bottom:-28px}
+.section-spray.middle {top:40%;width:min(17vw,230px)}
+@media(max-width:700px){
+  .invitation .section-spray {width:clamp(112px,34vw,154px);opacity:.15}
+  .invitation .section-spray.gold {opacity:.2}
+  .section-spray.left {left:-8%}
+  .section-spray.right {right:-8%}
+  .section-spray.middle {width:26vw}
+}
+
+.invitation .section-spray.line-drawing {
+  background:none;
+  color:var(--clay);
+  mask:none;
+  -webkit-mask:none;
+}
+.invitation .section-spray.line-drawing.gold {color:#e3c39c}
+.entourage-section .section-spray.upper {top:19%}
+.entourage-section .section-spray.lower {top:67%}
+.entourage-section .section-spray.right.lower {top:79%}
+.entourage-section .section-spray:not(.low) {width:clamp(140px,20vw,290px)}
+@media(max-width:700px){
+  .entourage-section .section-spray:not(.low) {width:32vw}
+  .entourage-section .section-spray.low {width:29vw}
+}
+@media(prefers-reduced-motion:no-preference){
+  .line-drawing svg {
+    transform-origin:50% 92%;
+    animation:flower-sway 7s ease-in-out infinite alternate paused;
+  }
+  .line-drawing:nth-child(even) svg {animation-duration:9s;animation-direction:alternate-reverse}
+  .line-drawing.swaying svg {animation-play-state:running}
+  @keyframes flower-sway {
+    0%,100% {transform:rotate(0)}
+    50% {transform:rotate(2.5deg)}
+  }
+}
+@media(max-width:700px){
+  .entourage-section .section-spray:not(.low) {width:25vw}
+  .entourage-section .section-spray.upper {top:18%}
+  .entourage-section .section-spray.middle {top:36%}
+  .entourage-section .section-spray.left {left:-10%}
+  .entourage-section .section-spray.right {right:-10%}
+}

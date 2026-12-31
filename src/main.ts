@@ -148,6 +148,32 @@ app.innerHTML = `
   </main>
 `
 
+// Balance existing corner drawings with complementary flowers along the margins.
+const borders = {
+  countdown: ['left high tulip','right low cosmos'],
+  details: ['right low bells'],
+  'timeline-section': ['left low cosmos gold','right middle tulip gold'],
+  story: ['right high tulip'],
+  'gallery-section': ['left high cosmos','right low bells'],
+  keepsakes: ['right high bells','left low tulip'],
+  'entourage-section': ['left middle bells','right low cosmos','right upper tulip','left lower cosmos','right lower bells','left low tulip'],
+  'attire-section': ['right high cosmos'],
+  'location-section': ['left low tulip'],
+  'faq-section': ['right high bells'],
+  'rsvp-section': ['right high cosmos gold']
+}
+for (const [section, sprays] of Object.entries(borders)) {
+  const host = document.querySelector('.invitation .' + section)
+  for (const spray of sprays) {
+    const [side, position, flower, tone = ''] = spray.split(' ')
+    const stem = document.createElement('span')
+    stem.className = ['section-spray', side, position, tone].join(' ')
+    stem.setAttribute('aria-hidden', 'true')
+    stem.style.setProperty('--flower', flower)
+    stem.style.setProperty('--art', 'url(/assets/floral-line-' + flower + '.svg)')
+    host?.append(stem)
+  }
+}
 animateFlowers()
 
 setupMap(document.querySelector<HTMLIFrameElement>('.location-frame iframe')!, event.coordinates, event.venue)

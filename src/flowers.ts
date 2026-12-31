@@ -34,6 +34,7 @@ export function animateFlowers() {
       if (entry.isIntersecting) frames.add(frame)
       else {
         frames.delete(frame)
+        frame.classList.remove('swaying')
         frame.style.setProperty('--progress', motion.matches || entry.boundingClientRect.bottom <= 0 ? '1' : '0')
       }
     }
@@ -52,6 +53,7 @@ export function animateFlowers() {
       const progress = motion.matches ? 1 : Math.min(1, Math.max(0, (innerHeight - top) / travel))
       // Each change repaints every stroke in this flower. Bound the number of
       // distinct paints on phones while retaining reversible scroll progress.
+      frame.classList.toggle('swaying', !motion.matches && progress === 1 && rect.bottom > 0 && top < innerHeight)
       const value = compact.matches ? String(Math.round(progress * 32) / 32) : progress.toFixed(3)
       if (frame.style.getPropertyValue('--progress') !== value) {
         frame.style.setProperty('--progress', value)
@@ -70,7 +72,7 @@ export function animateFlowers() {
   new ResizeObserver(schedule).observe(document.body)
 
   const drawings = new Map<string, Promise<Element>>()
-  document.querySelectorAll<HTMLElement>('.invitation section .line-bloom').forEach(async frame => {
+  document.querySelectorAll<HTMLElement>('.invitation section :is(.line-bloom,.section-spray)').forEach(async frame => {
     const name = getComputedStyle(frame).getPropertyValue('--flower').trim() || 'peony'
     const suffix = name === 'peony' ? '' : '-' + name
     try {
