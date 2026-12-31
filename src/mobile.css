@@ -92,12 +92,13 @@
   .rsvp-deadline { grid-column: 1/-1; margin: .9rem 0 0; letter-spacing: .015em; }
   .rsvp-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .rsvp-form > * { grid-column: 1; min-width: 0; margin: 0; }
-  .field span, .attendance-field legend { font-size: 11px; letter-spacing: .08em; margin-bottom: .5rem; }
+  .field > span:first-child, .attendance-field legend { font-size: 11px; letter-spacing: .08em; margin-bottom: .5rem; }
   .rsvp-form :is(input:not([type=radio]),select,textarea) {
     padding: .75rem; border: 1px solid #f1daca66; background: #fff1df0b;
     border-radius: 5px; min-height: 48px; font: 16px/1.4 var(--sans);
     scroll-margin-block: 5rem;
   }
+  .rsvp-form .guest-field input[name=name], .rsvp-form input[type=email] { font-size: 17px; }
   .rsvp-form :is(input,select,textarea):focus { border-color: #e3c39c; outline: 1px solid #e3c39c; }
   .rsvp-form ::placeholder { color: #d2b8b2; }
   .rsvp-form textarea { display: block; height: 82px; }

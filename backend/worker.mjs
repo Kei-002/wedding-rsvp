@@ -2,7 +2,7 @@ import {guestCsv} from './csv.mjs'
 import {bulk} from './bulk.mjs'
 import {campaign,tick,webhook} from './mail.mjs'
 import {save,list} from './guests.mjs'
-import {reply,findGuest,reviewList,resolveReview} from './rsvp.mjs'
+import {reply,findGuest,suggestGuests,reviewList,resolveReview} from './rsvp.mjs'
 import {identity,check} from './auth.mjs'
 import {scope} from './db.mjs'
 import {shell,client} from './admin.mjs'
@@ -26,6 +26,7 @@ export async function handle(req,env,authenticate=identity){
      try{body=JSON.parse(raw)}catch{check(false)}
      check(body&&typeof body==='object'&&!('event' in body))
    }
+   if(post&&path==='/api/suggest')return json(await suggestGuests(env,body,req.headers.get('cf-connecting-ip')))
    if(post&&path==='/api/respond')return json(await findGuest(env,body,req.headers.get('cf-connecting-ip'),true))
    if(post&&path==='/api/find')return json(await findGuest(env,body,req.headers.get('cf-connecting-ip')))
    if(path.startsWith('/api/'))check(false,404)

@@ -61,7 +61,7 @@ export async function reviewList(env) {
  return (await scope(env).q('SELECT rowid AS ticket,name,answer,email,received FROM rsvp_review WHERE event=? ORDER BY received DESC').all()).results
 }
 
-export async function findGuest(env,b,source,direct=false){
+async function rateLimit(env,source,maximum){
  const {q}=scope(env)
  const minute=Math.floor(Date.now()/60000)
  const key=await digest(source||'local')
@@ -69,19 +69,46 @@ export async function findGuest(env,b,source,direct=false){
    ON CONFLICT(event,source) DO UPDATE SET minute=excluded.minute,
      attempts=CASE WHEN minute=excluded.minute THEN attempts+1 ELSE 1 END
    RETURNING attempts`,key,minute).first()
- check(limit.attempts<=12,429)
+ check(limit.attempts<=maximum,429)
  await q('DELETE FROM lookup_limits WHERE event=? AND minute<?',minute-1).all()
 
+}
+const searchable=value=>normalize(value).normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+
+export async function suggestGuests(env,b,source){
+ const query=searchable(field(b.name,100,true))
+ check(query.length>=2)
+ await rateLimit(env,'suggest:'+source,60)
+ const rows=await scope(env).q(`SELECT g.name FROM solo g
+   JOIN households h ON h.event=g.event AND h.id=g.house
+   JOIN events e ON e.id=g.event
+   WHERE g.event=? AND h.archived=0 AND e.deadline>unixepoch() ORDER BY g.name`).all()
+ const terms=query.split(' ')
+ const names=new Map()
+ for(const {name} of rows.results){
+   const key=normalize(name)
+   const candidate=searchable(name)
+   if(names.has(key)||!terms.every(term=>candidate.includes(term)))continue
+   names.set(key,name)
+   if(names.size===8)break
+ }
+ return [...names.values()]
+}
+
+export async function findGuest(env,b,source,direct=false){
+ const {q}=scope(env)
+ await rateLimit(env,source,12)
  const name=normalize(field(b.name,100,true))
- // Normalize inside the Worker, never return suggestions or choose a namesake.
+ // Normalize inside the Worker, never choose a namesake.
  const rows=await q(`SELECT g.name,g.house,g.id,g.answer,e.deadline,h.version
    FROM solo g JOIN households h ON h.event=g.event AND h.id=g.house
    JOIN events e ON e.id=g.event WHERE g.event=? AND h.archived=0`).all()
  const matches=rows.results.filter(g=>normalize(g.name)===name)
  if(direct){
    check(['accepted','declined'].includes(b.answer))
-   check(Object.keys(b).every(k=>['name','answer','receipt'].includes(k)))
-   if(matches.length!==1){
+   check(Object.keys(b).every(k=>['name','answer','receipt','unlisted'].includes(k)))
+   check(b.unlisted===undefined||typeof b.unlisted==='boolean')
+   if(matches.length!==1||b.unlisted){
      const event=await q('SELECT deadline FROM events WHERE id=?').first()
      check(event && Date.now()<event.deadline*1000,410)
      const email=field(b.receipt??'',254)

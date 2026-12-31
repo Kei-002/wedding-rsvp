@@ -15,5 +15,19 @@ for(const [i,name] of names.entries()){
  }
 }
 env.db.exec('DELETE FROM lookup_limits')
-local(env).listen(4180,'127.0.0.1',()=>console.log('Synthetic guest preview http://127.0.0.1:4180/#rsvp and http://127.0.0.1:4180/admin#Guests'))
+for(const [name,answer] of [
+  ['Taylor Brooks','accepted'],
+  ['Avery Flores','declined'],
+  ['Jaimie Ellis','accepted'],
+  ['Mya Chen','declined'],
+  ['Sam Hart','accepted']
+]){
+ const result=await call(env,'api/respond',{name,answer,receipt:name.split(' ')[0].toLowerCase()+'@example.invalid'},null)
+ if(!result.ok)throw Error(name+' '+result.status)
+ if(!(await result.json()).review)throw Error('Expected a fictional reply for review')
+}
+env.db.exec('DELETE FROM lookup_limits')
+const port=Number(process.argv[2]||4180)
+local(env).listen(port,'127.0.0.1',()=>console.log('Synthetic guest preview http://127.0.0.1:'+port+'/#rsvp'))
+
 
